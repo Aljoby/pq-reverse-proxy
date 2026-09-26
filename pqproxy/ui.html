@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PQC Reverse Proxy — Management</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2330;--muted:#5b6475;--line:#dde1e8;--acc:#1f4f8f;--ok:#1d7a46;--warn:#9a5b00;--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#12151b;--card:#1b2029;--ink:#e6e9ef;--muted:#9aa3b2;--line:#2c3340;--acc:#7fb0ff;--ok:#6fd49a;--warn:#f0b35a;--bad:#ff8a80}}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:14px 22px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+h1{font-size:17px;margin:0 auto 0 0}main{max-width:1100px;margin:auto;padding:18px;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}h2{font-size:14px;margin:0 0 10px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+input,select,textarea,button{font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+button{cursor:pointer;background:var(--acc);color:#fff;border:0}button.sec{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:4px 10px}.kv div:nth-child(odd){color:var(--muted)}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;border:1px solid}.full_pqc{color:var(--ok)}.degraded{color:var(--warn)}.rejected,.handshake_error{color:var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:12px}td,th{border-bottom:1px solid var(--line);padding:4px;text-align:left;white-space:nowrap}
+.wide{grid-column:1/-1;overflow-x:auto}#msg{min-height:1.2em}code{font-family:ui-monospace,Consolas,monospace}
+</style></head><body>
+<header><h1>Quantum-safe reverse proxy</h1>
+<input id="tok" type="password" placeholder="management token" size="34" autocomplete="off">
+<button onclick="refresh()">Connect</button><span id="msg"></span></header>
+<main>
+<section><h2>Status</h2><div class="kv" id="status"></div></section>
+<section><h2>Enforcement policy</h2>
+<p><label><input type="radio" name="mode" value="permissive"> Permissive — ML-KEM preferred, classical fallback</label><br>
+<label><input type="radio" name="mode" value="strict"> Strict — ML-KEM required (TLS 1.3 only)</label></p>
+<button onclick="setMode()">Apply</button></section>
+<section><h2>Key-exchange groups &amp; backend</h2>
+<label>PQC groups (preference order)<br><input id="pqc" size="44"></label><br><br>
+<label>Classical fallback groups<br><input id="cls" size="44"></label><br><br>
+<label>Minimum TLS version (Permissive)<br><select id="minv"><option>TLSv1.3</option><option>TLSv1.2</option></select></label><br><br>
+<label>Backend URL<br><input id="be" size="44"></label><br><br>
+<button onclick="saveCfg()">Validate &amp; save</button></section>
+<section><h2>Server certificate</h2>
+<label>Slot <input id="slot" type="number" value="0" min="0" style="width:60px"></label>
+<p><label>Certificate (PEM) <input type="file" id="cf"></label></p><p><label>Private key (PEM) <input type="file" id="kf"></label></p>
+<button onclick="upCert()">Validate &amp; install</button></section>
+<section class="wide"><h2>PQC adoption (session log)</h2><div class="kv" id="metrics"></div></section>
+<section class="wide"><h2>Recent sessions</h2><table id="sess"></table></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function hdr(){return {"Authorization":"Bearer "+$("tok").value,"Content-Type":"application/json"}}
+function say(t,bad){$("msg").textContent=t;$("msg").style.color=bad?"var(--bad)":"var(--ok)"}
+async function api(p,opt={}){const r=await fetch(p,{...opt,headers:hdr()});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j}
+function kv(el,o){el.innerHTML="";for(const[k,v]of Object.entries(o)){const a=document.createElement("div");a.textContent=k;const b=document.createElement("div");b.textContent=typeof v==="object"?JSON.stringify(v):v;el.append(a,b)}}
+async function refresh(){try{const s=await api("/api/status");kv($("status"),{mode:s.mode,revision:s.revision,"server groups":s.server_groups,"min TLS":s.min_tls_version,backend:s.backend,"backend mTLS":s.backend_mtls,detection:s.runtime.detection,openssl:s.runtime.openssl,python:s.runtime.python});
+document.querySelectorAll("input[name=mode]").forEach(r=>r.checked=r.value===s.mode);
+const c=await api("/api/config");$("pqc").value=c.external_tls.pqc_groups.join(",");$("cls").value=c.external_tls.classical_groups.join(",");$("minv").value=c.external_tls.min_tls_version;$("be").value=c.backend.url;
+kv($("metrics"),await api("/api/metrics"));
+const ss=await api("/api/sessions?limit=50");const t=$("sess");t.innerHTML="<tr><th>time</th><th>client</th><th>status</th><th>group</th><th>offer</th><th>TLS</th><th>hs ms</th><th>reqs</th><th>reason</th></tr>";
+for(const r of ss.reverse()){const tr=document.createElement("tr");for(const v of[new Date(r.ts*1000).toLocaleTimeString(),r.client_ip,r.pqc_status,r.group||"",r.client_offer||"",r.tls_version||"",r.handshake_ms??"",r.requests??"",r.reason||""]){const td=document.createElement("td");td.textContent=v;tr.append(td)}tr.children[2].className=r.pqc_status;t.append(tr)}
+say("connected")}catch(e){say(e.message,true)}}
+async function setMode(){const m=document.querySelector("input[name=mode]:checked");if(!m)return;try{await api("/api/mode",{method:"PUT",body:JSON.stringify({mode:m.value})});say("mode set: "+m.value);refresh()}catch(e){say(e.message,true)}}
+async function saveCfg(){const s=v=>v.split(",").map(x=>x.trim()).filter(Boolean);try{await api("/api/config",{method:"PATCH",body:JSON.stringify({external_tls:{pqc_groups:s($("pqc").value),classical_groups:s($("cls").value),min_tls_version:$("minv").value},backend:{url:$("be").value}})});say("saved");refresh()}catch(e){say(e.message,true)}}
+async function upCert(){const rd=f=>f?f.text():Promise.resolve("");try{const[c,k]=await Promise.all([rd($("cf").files[0]),rd($("kf").files[0])]);await api("/api/certificate",{method:"PUT",body:JSON.stringify({slot:+$("slot").value,cert_pem:c,key_pem:k})});say("certificate installed");refresh()}catch(e){say(e.message,true)}}
+</script></body></html>

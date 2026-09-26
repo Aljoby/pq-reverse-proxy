@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+
+# Local lab: generated test PKI (contains PRIVATE KEYS), configs, logs
+lab/
+logs/
+config.json
+*.key
+*.pem
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+
+# Local archives
+results_mac.zip

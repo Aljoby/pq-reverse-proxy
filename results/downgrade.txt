@@ -1,0 +1,6 @@
+[permissive] client offered ['X25519MLKEM768', 'x25519', 'secp256r1'] -> attacker forwarded ['x25519', 'secp256r1']
+   client : handshake aborted: SSLError: [SSL: RECORD_LAYER_FAILURE] record layer failure (_ssl.c:1144)
+   proxy  : status=handshake_error outcome=closed_in_handshake group=None reason=handshake failed err=[SSL: SSLV3_ALERT_BAD_RECORD_MAC] ssl/tls alert bad record mac (_ssl.c:1144)
+[strict] client offered ['X25519MLKEM768', 'x25519', 'secp256r1'] -> attacker forwarded ['x25519', 'secp256r1']
+   client : handshake aborted: SSLError: [SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1144)
+   proxy  : status=rejected outcome=closed_in_handshake group=None reason=strict mode: client offers no ML-KEM group err=[SSL: NO_SUITABLE_KEY_SHARE] no suitable key share (_ssl.c:1144)

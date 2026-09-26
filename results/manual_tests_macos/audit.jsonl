@@ -1,0 +1,6 @@
+{"event":"auth_failed","ip":"127.0.0.1","path":"/api/status","ts":1790381104.297507}
+{"event":"auth_failed","ip":"127.0.0.1","path":"/api/status","ts":1790381965.677515}
+{"event":"auth_failed","ip":"127.0.0.1","path":"/api/status","ts":1790381965.712907}
+{"event":"mode_changed","ip":"127.0.0.1","old_revision":1,"new_revision":2,"detail":"strict","ts":1790381992.847546}
+{"event":"change_rejected","ip":"127.0.0.1","error":"'X25519Kyber768Draft00' is not a standardised ML-KEM group","ts":1790382083.032019}
+{"event":"mode_changed","ip":"127.0.0.1","old_revision":2,"new_revision":3,"detail":"permissive","ts":1790382190.800355}

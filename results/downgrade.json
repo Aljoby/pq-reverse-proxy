@@ -1,0 +1,86 @@
+[
+  {
+    "mode": "permissive",
+    "client_offered": [
+      "X25519MLKEM768",
+      "x25519",
+      "secp256r1"
+    ],
+    "after_rewrite": [
+      "x25519",
+      "secp256r1"
+    ],
+    "client_result": "handshake aborted: SSLError: [SSL: RECORD_LAYER_FAILURE] record layer failure (_ssl.c:1144)",
+    "proxy_log": {
+      "conn": "92343-2",
+      "client_ip": "127.0.0.1",
+      "mode": "permissive",
+      "revision": 1,
+      "sni": "localhost",
+      "offered_groups": [
+        "x25519",
+        "secp256r1"
+      ],
+      "key_share_groups": [
+        "x25519"
+      ],
+      "clienthello_bytes": 299,
+      "clienthello_segments": 1,
+      "obsolete_kyber_offered": false,
+      "client_pqc_sigalgs": [
+        "mldsa65",
+        "mldsa87",
+        "mldsa44"
+      ],
+      "client_offer": "classical_only",
+      "pqc_status": "handshake_error",
+      "outcome": "closed_in_handshake",
+      "reason": "handshake failed",
+      "tls_error": "[SSL: SSLV3_ALERT_BAD_RECORD_MAC] ssl/tls alert bad record mac (_ssl.c:1144)",
+      "handshake_ms": 1.005,
+      "ts": 1790383217.8064451
+    }
+  },
+  {
+    "mode": "strict",
+    "client_offered": [
+      "X25519MLKEM768",
+      "x25519",
+      "secp256r1"
+    ],
+    "after_rewrite": [
+      "x25519",
+      "secp256r1"
+    ],
+    "client_result": "handshake aborted: SSLError: [SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1144)",
+    "proxy_log": {
+      "conn": "92344-2",
+      "client_ip": "127.0.0.1",
+      "mode": "strict",
+      "revision": 1,
+      "sni": "localhost",
+      "offered_groups": [
+        "x25519",
+        "secp256r1"
+      ],
+      "key_share_groups": [
+        "x25519"
+      ],
+      "clienthello_bytes": 299,
+      "clienthello_segments": 1,
+      "obsolete_kyber_offered": false,
+      "client_pqc_sigalgs": [
+        "mldsa65",
+        "mldsa87",
+        "mldsa44"
+      ],
+      "client_offer": "classical_only",
+      "pqc_status": "rejected",
+      "outcome": "closed_in_handshake",
+      "reason": "strict mode: client offers no ML-KEM group",
+      "tls_error": "[SSL: NO_SUITABLE_KEY_SHARE] no suitable key share (_ssl.c:1144)",
+      "handshake_ms": 0.416,
+      "ts": 1790383218.132355
+    }
+  }
+]

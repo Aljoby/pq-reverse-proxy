@@ -1,0 +1,22 @@
+{
+  "version": 3,
+  "revision": 1,
+  "listen": {"host": "127.0.0.1", "port": 8443},
+  "external_tls": {
+    "certificates": [
+      {"cert": "lab/certs/mldsa44/server.crt", "key": "lab/certs/mldsa44/server.key"},
+      {"cert": "lab/certs/ecdsa-p256/server.crt", "key": "lab/certs/ecdsa-p256/server.key"}
+    ],
+    "min_tls_version": "TLSv1.2"
+  },
+  "enforcement": {"mode": "permissive"},
+  "backend": {
+    "url": "https://127.0.0.1:9443",
+    "verify": true,
+    "ca_file": "lab/certs/legacy/ca.crt",
+    "check_hostname": true,
+    "server_hostname": "localhost"
+  },
+  "management": {"host": "127.0.0.1", "port": 8080, "token_sha256": null},
+  "logging": {"session_log": "logs/sessions.jsonl", "audit_log": "logs/audit.jsonl"}
+}
