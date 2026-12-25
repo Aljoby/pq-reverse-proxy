@@ -21,6 +21,7 @@ sharing the port via SO_REUSEPORT.
 from __future__ import annotations
 
 import itertools
+import errno
 import logging
 import os
 import signal
@@ -283,15 +284,27 @@ def serve(rt: Runtime, listener: socket.socket, stop: threading.Event) -> None:
         except (socket.timeout, TimeoutError):
             rt.reload()
             continue
-        except OSError:
+        except OSError as e:
             if stop.is_set():
                 break
-            raise
+            # Per-connection accept failures (peer aborted: ECONNABORTED/EPROTO; fd exhaustion:
+            # EMFILE/ENFILE) must not end the accept loop: before R2 a single such error stopped the
+            # listener for good while the process stayed up.
+            log.warning("accept failed: %s", e)
+            if e.errno in (errno.EMFILE, errno.ENFILE, errno.ENOBUFS, errno.ENOMEM):
+                time.sleep(0.1)
+            continue
         rt.reload()
         if rt.reexec_pending is not None:          # policy change on the openssl-conf path
             _close(conn)
             break
-        conn.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+        try:
+            conn.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+        except OSError:
+            # The peer reset the connection between accept() and here (macOS reports EINVAL).
+            # Before R2 this exception killed the acceptor thread: one aborted connection was a DoS.
+            _close(conn)
+            continue
         if not sem.acquire(timeout=5):
             _close(conn)
             continue

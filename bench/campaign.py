@@ -35,7 +35,28 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import psutil  # noqa: E402
+import e2e  # noqa: E402
 from e2e import client_ctx, latency_keepalive, latency_new, new_conn_request, Conn, summary  # noqa: E402
+import socket  # noqa: E402
+import struct  # noqa: E402
+
+# Client sockets close with SO_LINGER {on, 0} (abortive close after the response has been read completely).
+# Without it, every client-initiated close leaves the port in TIME_WAIT for 2*MSL = 30 s on macOS, and at
+# ~3,300 new connections/s the 16,384-port ephemeral range (49152-65535) is exhausted within a 5 s window
+# (EADDRNOTAVAIL), which capped the faster configurations and starved the following keep-alive test.
+# Widening the port range or shortening MSL needs root; this keeps the client identical for every
+# configuration.
+_LINGER0 = struct.pack("ii", 1, 0)
+_orig_create = socket.create_connection
+
+
+def _create_linger0(*a, **kw):
+    s = _orig_create(*a, **kw)
+    s.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, _LINGER0)
+    return s
+
+
+e2e.socket.create_connection = _create_linger0
 from lab import CERTS, LAB, ROOT, start_backend, start_proxy, stop, write_config  # noqa: E402
 
 ECDSA_BACKEND, RSA_BACKEND = 9443, 9444
