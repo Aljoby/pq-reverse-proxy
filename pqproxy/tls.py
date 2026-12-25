@@ -19,14 +19,14 @@ ever exchanged. The post-handshake check is kept as defence in depth.
 """
 from __future__ import annotations
 
+import os
 import ssl
 import sys
 from dataclasses import dataclass
 
+from . import enforcement
+from .enforcement import NATIVE_GROUPS, OPENSSL_HAS_MLKEM, SSL_OP_ALLOW_NO_DHE_KEX
 from .tlsinfo import ClientHelloInfo, is_pqc_group, group_category
-
-NATIVE_GROUPS = hasattr(ssl.SSLSocket, "group") and hasattr(ssl.SSLContext, "set_groups")
-OPENSSL_HAS_MLKEM = ssl.OPENSSL_VERSION_INFO >= (3, 5, 0, 0, 0)
 
 # OpenSSL 3.5 built-in server default (used only for inference when the
 # Python runtime cannot set groups explicitly).
@@ -41,15 +41,31 @@ _TLS_ENUM = {
 }
 
 
-def runtime_capabilities() -> dict:
-    return {
+def runtime_capabilities(cfg: dict | None = None) -> dict:
+    caps = {
         "python": sys.version.split()[0],
         "openssl": ssl.OPENSSL_VERSION,
         "native_group_api": NATIVE_GROUPS,
         "openssl_mlkem": OPENSSL_HAS_MLKEM,
-        "detection": "native" if NATIVE_GROUPS else "inferred",
-        "strict_enforcement": "handshake" if NATIVE_GROUPS else "post-handshake",
     }
+    if cfg is not None:
+        eff = enforcement.effective(cfg)
+        caps.update(enforcement_path=eff["path"], enforcement_level=eff["level"],
+                    detection=eff["detection"], enforcement_note=eff["note"],
+                    session_tickets=effective_tickets(cfg),
+                    psk_ke_allowed=False, early_data=False)
+    else:
+        caps.update(detection="native" if NATIVE_GROUPS else "inferred")
+    return caps
+
+
+def effective_tickets(cfg: dict) -> int:
+    """Number of TLS 1.3 session tickets issued per full handshake. Post-handshake Strict
+    never issues tickets, since non-PQC sessions are closed after the handshake."""
+    n = int(cfg["external_tls"].get("session_tickets", 2))
+    if not NATIVE_GROUPS and cfg["enforcement"]["mode"] == "strict" and not enforcement.process_conf_matches(cfg):
+        return 0
+    return n
 
 
 def group_preference(ext_cfg: dict, mode: str) -> list[list[str]]:
@@ -81,6 +97,12 @@ def build_external_context(cfg: dict) -> ssl.SSLContext:
     ctx.minimum_version = ssl.TLSVersion.TLSv1_3 if mode == "strict" else _TLS_ENUM[ext["min_tls_version"]]
     ctx.maximum_version = ssl.TLSVersion.TLSv1_3
     ctx.options |= ssl.OP_NO_COMPRESSION | ssl.OP_CIPHER_SERVER_PREFERENCE
+    # TLS 1.3 resumption must always perform a fresh key exchange under the *current* group
+    # policy (psk_dhe_ke). psk_ke (no fresh share) is refused; OpenSSL's default already
+    # refuses it, and we clear the option explicitly so that no configuration can enable it.
+    ctx.options &= ~SSL_OP_ALLOW_NO_DHE_KEX
+    if ctx.options & SSL_OP_ALLOW_NO_DHE_KEX:
+        raise RuntimeError("cannot disable SSL_OP_ALLOW_NO_DHE_KEX")
     if hasattr(ssl, "OP_NO_RENEGOTIATION"):
         ctx.options |= ssl.OP_NO_RENEGOTIATION
     if ctx.minimum_version <= ssl.TLSVersion.TLSv1_2:
@@ -91,7 +113,11 @@ def build_external_context(cfg: dict) -> ssl.SSLContext:
         ctx.load_cert_chain(pair["cert"], pair["key"])
     if NATIVE_GROUPS:
         ctx.set_groups(groups_string(group_preference(ext, mode)))
-    ctx.num_tickets = int(ext.get("session_tickets", 2))
+    # (openssl-conf path: the groups come from the process-wide system_default section.)
+    tickets = effective_tickets(cfg)
+    ctx.num_tickets = tickets
+    if tickets == 0:
+        ctx.options |= ssl.OP_NO_TICKET
     ctx.set_alpn_protocols(["http/1.1"])
     return ctx
 
@@ -114,6 +140,10 @@ def build_internal_context(cfg: dict) -> ssl.SSLContext | None:
         ctx.verify_mode = ssl.CERT_NONE
     if b["client_cert"]:
         ctx.load_cert_chain(b["client_cert"], b["client_key"])   # proxy -> backend mTLS
+    if not NATIVE_GROUPS and os.environ.get(enforcement.ENV_POLICY):
+        # openssl-conf path: the process-wide Groups setting is the *external* policy and would
+        # also apply here; give the internal (legacy, classical) channel its own group back.
+        ctx.set_ecdh_curve(b.get("ecdh_curve", "prime256v1"))
     return ctx
 
 
@@ -145,7 +175,12 @@ def negotiated_group(sock: ssl.SSLSocket, ch: ClientHelloInfo | None, cfg: dict)
         # TLS 1.2 ECDHE: PQC groups are TLS 1.3-only, so this is classical.
         common = [g for g in cfg["external_tls"]["classical_groups"] if g.lower() in {x.lower() for x in ch.offered_groups}]
         return (common[0] if common else "classical"), "inferred"
-    tuples = OPENSSL35_DEFAULT_TUPLES
+    # The tuples actually in effect: the configured policy on the openssl-conf path,
+    # OpenSSL's built-in default otherwise.
+    if enforcement.process_conf_matches(cfg):
+        tuples = group_preference(cfg["external_tls"], cfg["enforcement"]["mode"])
+    else:
+        tuples = OPENSSL35_DEFAULT_TUPLES
     return infer_group(ch, tuples), "inferred"
 
 

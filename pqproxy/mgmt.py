@@ -33,6 +33,7 @@ from pathlib import Path
 from urllib.parse import urlsplit, parse_qs
 
 from . import config as cfgmod
+from . import enforcement
 from .logs import JsonlLog, summarise
 from .tls import build_external_context, runtime_capabilities, group_preference, groups_string
 
@@ -130,7 +131,12 @@ def make_handler(st: MgmtState):
             new_raw["revision"] = int(old.get("revision", 0)) + 1
             validated = cfgmod.validate(new_raw)
             # trial build: certificates must load and groups must be accepted by OpenSSL
-            build_external_context(cfgmod.resolve(validated, st.rt.base_dir))
+            resolved = cfgmod.resolve(validated, st.rt.base_dir)
+            build_external_context(resolved)
+            # Strict mode with post-handshake enforcement only is refused here as at start-up.
+            # (On the openssl-conf path a policy change triggers a re-exec and stays in-handshake.)
+            if not enforcement.needs_reexec(resolved):
+                enforcement.check_allowed(resolved, enforcement.effective(resolved))
             cfgmod.save_atomic(st.rt.cfg_path, validated)
             st.rt.reload(force=True)
             st.audit.write({"event": event, "ip": self.client_address[0], "old_revision": old.get("revision"),
@@ -151,10 +157,15 @@ def make_handler(st: MgmtState):
             c = st.rt.snapshot["cfg"]
             if u.path == "/api/status":
                 mode = c["enforcement"]["mode"]
+                caps = runtime_capabilities(c)
+                eff_groups = (groups_string(group_preference(c["external_tls"], mode))
+                              if caps["enforcement_path"] != "post-handshake" else "OpenSSL built-in default")
                 return self._send(200, {
-                    "runtime": runtime_capabilities(), "uptime_s": round(time.time() - STARTED),
+                    "runtime": caps, "uptime_s": round(time.time() - STARTED),
                     "revision": c.get("revision"), "mode": mode,
-                    "server_groups": groups_string(group_preference(c["external_tls"], mode)),
+                    "enforcement_level": caps["enforcement_level"], "enforcement_path": caps["enforcement_path"],
+                    "server_groups": eff_groups,
+                    "configured_groups": groups_string(group_preference(c["external_tls"], mode)),
                     "min_tls_version": "TLSv1.3" if mode == "strict" else c["external_tls"]["min_tls_version"],
                     "backend": c["backend"]["url"], "backend_mtls": bool(c["backend"]["client_cert"])})
             if u.path == "/api/config":
@@ -194,7 +205,7 @@ def make_handler(st: MgmtState):
                 else:
                     return self._send(404, {"error": "not found"})
                 return self._send(200, {"ok": True, "revision": v["revision"]})
-            except (cfgmod.ConfigError, ssl.SSLError, ValueError, KeyError, OSError) as e:
+            except (cfgmod.ConfigError, enforcement.EnforcementError, ssl.SSLError, ValueError, KeyError, OSError) as e:
                 st.audit.write({"event": "change_rejected", "ip": self.client_address[0], "error": str(e)[:300]})
                 return self._send(400, {"ok": False, "error": str(e)[:300]})
 

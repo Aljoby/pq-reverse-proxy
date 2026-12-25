@@ -37,7 +37,16 @@ DEFAULTS: dict = {
         "session_tickets": 2,
         "handshake_timeout": 10.0,
     },
-    "enforcement": {"mode": "permissive"},  # "permissive" | "strict"
+    "enforcement": {
+        "mode": "permissive",                # "permissive" | "strict"
+        # Python < 3.15 only: "openssl-conf" enforces the group policy inside the handshake via a
+        # generated OPENSSL_CONF (process re-exec); "post-handshake" closes non-PQC sessions after
+        # the handshake (weaker, see docs/ENFORCEMENT.md).
+        "legacy_runtime_method": "openssl-conf",
+        # Strict mode refuses to start when only post-handshake enforcement is available,
+        # unless the operator explicitly accepts the weaker guarantee.
+        "accept_post_handshake_strict": False,
+    },
     "backend": {
         "url": "https://127.0.0.1:9443",
         "verify": True,
@@ -48,6 +57,8 @@ DEFAULTS: dict = {
         "client_key": None,
         "min_tls_version": "TLSv1.2",
         "timeout": 15.0,
+        "pool_size": 64,                   # idle persistent backend connections kept; 0 = no pooling
+        "ecdh_curve": "prime256v1",        # internal-channel group on the openssl-conf path
     },
     "http": {
         "allowed_methods": ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
@@ -128,11 +139,20 @@ def validate(cfg: dict) -> dict:
 
     m = c["enforcement"]["mode"]
     need(m in ("permissive", "strict"), "enforcement.mode must be 'permissive' or 'strict'")
+    need(c["enforcement"]["legacy_runtime_method"] in ("openssl-conf", "post-handshake"),
+         "enforcement.legacy_runtime_method must be 'openssl-conf' or 'post-handshake'")
+    need(isinstance(c["enforcement"]["accept_post_handshake_strict"], bool),
+         "enforcement.accept_post_handshake_strict must be a boolean")
+    need(isinstance(t["session_tickets"], int) and 0 <= t["session_tickets"] <= 16,
+         "external_tls.session_tickets must be 0..16")
 
     b = c["backend"]
     need(isinstance(b["url"], str) and b["url"].split("://")[0] in ("http", "https"),
          "backend.url must start with http:// or https://")
     need(b["min_tls_version"] in BACKEND_TLS_VERSIONS, "backend.min_tls_version invalid")
+    need(isinstance(b["pool_size"], int) and 0 <= b["pool_size"] <= 4096, "backend.pool_size must be 0..4096")
+    need(b["ecdh_curve"] in ("prime256v1", "secp384r1", "secp521r1", "X25519"),
+         "backend.ecdh_curve must be prime256v1, secp384r1, secp521r1 or X25519")
     need(bool(b["client_cert"]) == bool(b["client_key"]),
          "backend.client_cert and backend.client_key must be set together")
 

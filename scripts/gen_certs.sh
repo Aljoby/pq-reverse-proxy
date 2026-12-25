@@ -4,7 +4,7 @@
 set -euo pipefail
 OPENSSL="${OPENSSL:-openssl}"
 OUT="${1:-certs}"
-"$OPENSSL" version | grep -Eq 'OpenSSL 3\.([5-9]|[1-9][0-9])' || { echo "need OpenSSL >= 3.5, got: $("$OPENSSL" version)"; exit 1; }
+"$OPENSSL" version | grep -Eq 'OpenSSL (3\.([5-9]|[1-9][0-9])|[4-9]\.)' || { echo "need OpenSSL >= 3.5, got: $("$OPENSSL" version)"; exit 1; }
 mkdir -p "$OUT"
 SAN="subjectAltName=DNS:localhost,IP:127.0.0.1"
 
@@ -34,7 +34,19 @@ for ALG in ${ALGS:-rsa-2048 ecdsa-p256 ed25519 mldsa44 mldsa65 mldsa87 slhdsa128
       -out "$D/server.crt" -days 397 -extfile <(printf "%s\nbasicConstraints=CA:FALSE\nkeyUsage=critical,digitalSignature\nextendedKeyUsage=serverAuth\n" "$SAN") 2>/dev/null
   "$OPENSSL" x509 -in "$D/server.crt" -outform DER -out "$D/server.der"
   "$OPENSSL" x509 -in "$D/ca.crt" -outform DER -out "$D/ca.der"
-  rm -f "$D/server.csr" "$D"/*.srl
+  # Three-level chain (root -> intermediate -> leaf), same algorithm throughout; used by the
+  # network experiments to measure the cost of sending an intermediate certificate.
+  genkey "$ALG" "$D/int.key"
+  "$OPENSSL" req -new -key "$D/int.key" -out "$D/int.csr" -subj "/CN=PQProxy Test Intermediate $ALG" 2>/dev/null
+  "$OPENSSL" x509 -req -in "$D/int.csr" -CA "$D/ca.crt" -CAkey "$D/ca.key" -CAcreateserial -out "$D/int.crt" -days 825 \
+      -extfile <(printf "basicConstraints=critical,CA:TRUE,pathlen:0\nkeyUsage=critical,keyCertSign,cRLSign\n") 2>/dev/null
+  genkey "$ALG" "$D/chain-leaf.key"
+  "$OPENSSL" req -new -key "$D/chain-leaf.key" -out "$D/chain-leaf.csr" -subj "/CN=localhost" 2>/dev/null
+  "$OPENSSL" x509 -req -in "$D/chain-leaf.csr" -CA "$D/int.crt" -CAkey "$D/int.key" -CAcreateserial \
+      -out "$D/chain-leaf.crt" -days 397 -extfile <(printf "%s\nbasicConstraints=CA:FALSE\nkeyUsage=critical,digitalSignature\nextendedKeyUsage=serverAuth\n" "$SAN") 2>/dev/null
+  cat "$D/chain-leaf.crt" "$D/int.crt" > "$D/chain-fullchain.crt"     # leaf + intermediate, as served
+  "$OPENSSL" x509 -in "$D/int.crt" -outform DER -out "$D/int.der"
+  rm -f "$D"/*.csr "$D"/*.srl
   printf "%-12s leaf=%6d B  root=%6d B\n" "$ALG" "$(wc -c < "$D/server.der" | tr -d " ")" "$(wc -c < "$D/ca.der" | tr -d " ")"
 done
 
@@ -52,5 +64,11 @@ extendedKeyUsage=clientAuth"
      -extfile <(printf "%s\n" "$EXT") 2>/dev/null
   rm -f "$L/$N.csr"
 done
-rm -f "$L"/*.srl
+# ECDSA-P256 backend certificate (same key type as the proxy's default), so that direct and
+# proxied measurements use identical server authentication (R2 fairness control).
+"$OPENSSL" req -new -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -keyout "$L/backend-ecdsa.key" \
+   -out "$L/backend-ecdsa.csr" -subj "/CN=backend" 2>/dev/null
+"$OPENSSL" x509 -req -in "$L/backend-ecdsa.csr" -CA "$L/ca.crt" -CAkey "$L/ca.key" -CAcreateserial -out "$L/backend-ecdsa.crt" \
+   -days 397 -extfile <(printf "basicConstraints=CA:FALSE\n%s\nextendedKeyUsage=serverAuth\n" "$SAN") 2>/dev/null
+rm -f "$L"/*.srl "$L"/*.csr
 echo "legacy PKI in $L"

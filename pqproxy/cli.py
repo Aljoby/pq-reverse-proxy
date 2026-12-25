@@ -19,6 +19,8 @@ def main(argv=None):
     r.add_argument("-c", "--config", default="config.json")
     r.add_argument("-w", "--workers", type=int)
     r.add_argument("--no-management", action="store_true")
+    r.add_argument("--accept-post-handshake-strict", action="store_true",
+                   help="allow Strict mode when only post-handshake enforcement is available (weaker; see docs)")
     c = sub.add_parser("check", help="validate a config and report runtime capabilities")
     c.add_argument("-c", "--config", default="config.json")
     sub.add_parser("hash-token", help="print the sha256 of a management token read from stdin/tty")
@@ -29,14 +31,14 @@ def main(argv=None):
 
     if a.cmd == "run":
         from .proxy import run
-        run(a.config, a.workers, not a.no_management)
+        run(a.config, a.workers, not a.no_management, a.accept_post_handshake_strict)
     elif a.cmd == "check":
         from .tls import runtime_capabilities, build_external_context, build_internal_context
         raw = cfgmod.load(a.config)
         cfg = cfgmod.resolve(raw, Path(a.config).resolve().parent)
         build_external_context(cfg)
         build_internal_context(cfg)
-        print(json.dumps({"config": "valid", "runtime": runtime_capabilities()}, indent=2))
+        print(json.dumps({"config": "valid", "runtime": runtime_capabilities(cfg)}, indent=2))
     elif a.cmd == "hash-token":
         tok = sys.stdin.readline().strip() if not sys.stdin.isatty() else getpass.getpass("token: ")
         print(cfgmod.hash_token(tok))

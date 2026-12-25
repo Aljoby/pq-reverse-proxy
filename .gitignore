@@ -22,3 +22,4 @@ config.json
 
 # Local archives
 results_mac.zip
+.venv*/

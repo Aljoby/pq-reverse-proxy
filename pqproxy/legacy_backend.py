@@ -52,6 +52,7 @@ class H(BaseHTTPRequestHandler):
                 "headers": {k: v for k, v in self.headers.items()},
                 "client_cert_subject": dict(x[0] for x in peer["subject"]) if peer else None,
                 "backend_tls": self.connection.version() if isinstance(self.connection, ssl.SSLSocket) else None,
+                "peer_port": self.client_address[1],     # identifies the internal connection (pooling tests)
             }).encode()
             ctype = "application/json"
         self.send_response(201 if self.command == "POST" else 200)

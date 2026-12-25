@@ -1,0 +1,503 @@
+{
+  "experiment": "E1 enforcement paths",
+  "results": [
+    {
+      "label": "native-3.15.3",
+      "runtime": {
+        "python": "3.15.3",
+        "openssl": "OpenSSL 3.5.10 1 Dec 2026",
+        "native": true
+      },
+      "mode": "strict",
+      "cases": [
+        {
+          "case": "classical_x25519",
+          "client": {
+            "groups_offered": "X25519:secp256r1",
+            "handshake": "failed",
+            "group": null,
+            "request_sent": false,
+            "response_bytes": 0,
+            "error": "SSLError: [SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1148)"
+          },
+          "capture": {
+            "client_to_proxy_tls_frames": [
+              {
+                "frame": "5",
+                "content_types": "22",
+                "lengths": "232",
+                "hs_types": "1"
+              }
+            ],
+            "decrypted_http_request": null,
+            "canary_in_decrypted_capture": false
+          },
+          "pcap": "results/r2/pcap/native-3.15.3_classical_x25519.pcapng"
+        },
+        {
+          "case": "pqc_control",
+          "client": {
+            "groups_offered": "X25519MLKEM768:X25519",
+            "handshake": "completed",
+            "group": "X25519MLKEM768",
+            "request_sent": true,
+            "response_bytes": 535,
+            "error": null
+          },
+          "capture": {
+            "client_to_proxy_tls_frames": [
+              {
+                "frame": "5",
+                "content_types": "22",
+                "lengths": "1416",
+                "hs_types": "1"
+              },
+              {
+                "frame": "9",
+                "content_types": "20,22",
+                "lengths": "1,69",
+                "hs_types": "20"
+              },
+              {
+                "frame": "11",
+                "content_types": "23",
+                "lengths": "94",
+                "hs_types": ""
+              }
+            ],
+            "decrypted_http_request": "GET\t/echo?secret=HNDL-CANARY",
+            "canary_in_decrypted_capture": true
+          },
+          "pcap": "results/r2/pcap/native-3.15.3_pqc_control.pcapng"
+        }
+      ],
+      "session_log": [
+        {
+          "conn": "13729-1",
+          "client_ip": "127.0.0.1",
+          "mode": "strict",
+          "revision": 1,
+          "client_offer": "unknown",
+          "clienthello_error": "connection closed before complete ClientHello",
+          "pqc_status": "handshake_error",
+          "outcome": "closed_in_handshake",
+          "reason": "no parsable ClientHello",
+          "tls_error": "[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1148)",
+          "handshake_ms": 0.104,
+          "ts": 1798239565.851956
+        },
+        {
+          "conn": "13729-2",
+          "client_ip": "127.0.0.1",
+          "mode": "strict",
+          "revision": 1,
+          "sni": "localhost",
+          "offered_groups": [
+            "x25519",
+            "secp256r1"
+          ],
+          "key_share_groups": [
+            "x25519"
+          ],
+          "clienthello_bytes": 237,
+          "clienthello_segments_at_1460": 1,
+          "obsolete_kyber_offered": false,
+          "client_pqc_sigalgs": [
+            "mldsa65",
+            "mldsa87",
+            "mldsa44"
+          ],
+          "client_offer": "classical_only",
+          "pqc_status": "rejected",
+          "outcome": "closed_in_handshake",
+          "reason": "strict mode: client offers no ML-KEM group",
+          "tls_error": "[SSL: NO_SUITABLE_KEY_SHARE] no suitable key share (_ssl.c:1148)",
+          "handshake_ms": 0.327,
+          "ts": 1798239567.668947
+        },
+        {
+          "conn": "13729-3",
+          "client_ip": "127.0.0.1",
+          "mode": "strict",
+          "revision": 1,
+          "sni": "localhost",
+          "offered_groups": [
+            "X25519MLKEM768",
+            "x25519"
+          ],
+          "key_share_groups": [
+            "X25519MLKEM768"
+          ],
+          "clienthello_bytes": 1421,
+          "clienthello_segments_at_1460": 1,
+          "obsolete_kyber_offered": false,
+          "client_pqc_sigalgs": [
+            "mldsa65",
+            "mldsa87",
+            "mldsa44"
+          ],
+          "client_offer": "pqc_keyshare_sent",
+          "tls_version": "TLSv1.3",
+          "cipher_suite": "TLS_AES_256_GCM_SHA384",
+          "group": "X25519MLKEM768",
+          "group_source": "native",
+          "pqc_status": "full_pqc",
+          "reason": "negotiated X25519MLKEM768",
+          "handshake_ms": 7.803,
+          "resumed": false,
+          "server_sigalg": "ecdsa_secp256r1_sha256",
+          "outcome": "served",
+          "requests": 1,
+          "http_status": {
+            "200": 1
+          },
+          "duration_ms": 28.088,
+          "ts": 1798239570.437378
+        }
+      ],
+      "proxy_stderr_tail": "2026-12-26 01:59:25,781 13729 INFO configuration revision 1 active: mode=strict groups=['X25519MLKEM768', 'SecP256r1MLKEM768', 'SecP384r1MLKEM1024']\n2026-12-26 01:59:25,781 13729 INFO runtime: {'python': '3.15.3', 'openssl': 'OpenSSL 3.5.10 1 Dec 2026', 'native_group_api': True, 'openssl_mlkem': True, 'detection': 'native', 'strict_enforcement': 'handshake'}\n2026-12-26 01:59:25,781 13729 INFO listening on 127.0.0.1:8643 (1 worker)\n"
+    },
+    {
+      "label": "posths-3.13.15",
+      "runtime": {
+        "python": "3.13.15",
+        "openssl": "OpenSSL 3.5.8 25 Aug 2026",
+        "native": false
+      },
+      "mode": "strict",
+      "cases": [
+        {
+          "case": "classical_x25519",
+          "client": {
+            "groups_offered": "X25519:secp256r1",
+            "handshake": "completed",
+            "group": "x25519",
+            "request_sent": true,
+            "response_bytes": 0,
+            "error": null
+          },
+          "capture": {
+            "client_to_proxy_tls_frames": [
+              {
+                "frame": "5",
+                "content_types": "22",
+                "lengths": "232",
+                "hs_types": "1"
+              },
+              {
+                "frame": "9",
+                "content_types": "20,22",
+                "lengths": "1,69",
+                "hs_types": "20"
+              },
+              {
+                "frame": "11",
+                "content_types": "23",
+                "lengths": "94",
+                "hs_types": ""
+              }
+            ],
+            "decrypted_http_request": "GET\t/echo?secret=HNDL-CANARY",
+            "canary_in_decrypted_capture": true
+          },
+          "pcap": "results/r2/pcap/posths-3.13.15_classical_x25519.pcapng"
+        },
+        {
+          "case": "pqc_control",
+          "client": {
+            "groups_offered": "X25519MLKEM768:X25519",
+            "handshake": "completed",
+            "group": "X25519MLKEM768",
+            "request_sent": true,
+            "response_bytes": 535,
+            "error": null
+          },
+          "capture": {
+            "client_to_proxy_tls_frames": [
+              {
+                "frame": "5",
+                "content_types": "22",
+                "lengths": "1416",
+                "hs_types": "1"
+              },
+              {
+                "frame": "9",
+                "content_types": "20,22",
+                "lengths": "1,69",
+                "hs_types": "20"
+              },
+              {
+                "frame": "11",
+                "content_types": "23",
+                "lengths": "94",
+                "hs_types": ""
+              }
+            ],
+            "decrypted_http_request": "GET\t/echo?secret=HNDL-CANARY",
+            "canary_in_decrypted_capture": true
+          },
+          "pcap": "results/r2/pcap/posths-3.13.15_pqc_control.pcapng"
+        }
+      ],
+      "session_log": [
+        {
+          "conn": "13743-1",
+          "client_ip": "127.0.0.1",
+          "mode": "strict",
+          "revision": 1,
+          "client_offer": "unknown",
+          "clienthello_error": "connection closed before complete ClientHello",
+          "pqc_status": "handshake_error",
+          "outcome": "closed_in_handshake",
+          "reason": "no parsable ClientHello",
+          "tls_error": "[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)",
+          "handshake_ms": 0.101,
+          "ts": 1798239572.35362
+        },
+        {
+          "conn": "13743-2",
+          "client_ip": "127.0.0.1",
+          "mode": "strict",
+          "revision": 1,
+          "sni": "localhost",
+          "offered_groups": [
+            "x25519",
+            "secp256r1"
+          ],
+          "key_share_groups": [
+            "x25519"
+          ],
+          "clienthello_bytes": 237,
+          "clienthello_segments_at_1460": 1,
+          "obsolete_kyber_offered": false,
+          "client_pqc_sigalgs": [
+            "mldsa65",
+            "mldsa87",
+            "mldsa44"
+          ],
+          "client_offer": "classical_only",
+          "tls_version": "TLSv1.3",
+          "cipher_suite": "TLS_AES_256_GCM_SHA384",
+          "group": "x25519",
+          "group_source": "inferred",
+          "pqc_status": "rejected",
+          "reason": "strict mode: negotiated x25519 is not ML-KEM",
+          "handshake_ms": 5.403,
+          "resumed": false,
+          "outcome": "closed_after_handshake",
+          "ts": 1798239574.176886
+        },
+        {
+          "conn": "13743-3",
+          "client_ip": "127.0.0.1",
+          "mode": "strict",
+          "revision": 1,
+          "sni": "localhost",
+          "offered_groups": [
+            "X25519MLKEM768",
+            "x25519"
+          ],
+          "key_share_groups": [
+            "X25519MLKEM768"
+          ],
+          "clienthello_bytes": 1421,
+          "clienthello_segments_at_1460": 1,
+          "obsolete_kyber_offered": false,
+          "client_pqc_sigalgs": [
+            "mldsa65",
+            "mldsa87",
+            "mldsa44"
+          ],
+          "client_offer": "pqc_keyshare_sent",
+          "tls_version": "TLSv1.3",
+          "cipher_suite": "TLS_AES_256_GCM_SHA384",
+          "group": "X25519MLKEM768",
+          "group_source": "inferred",
+          "pqc_status": "full_pqc",
+          "reason": "negotiated X25519MLKEM768",
+          "handshake_ms": 5.131,
+          "resumed": false,
+          "outcome": "served",
+          "requests": 1,
+          "http_status": {
+            "200": 1
+          },
+          "duration_ms": 21.778,
+          "ts": 1798239576.947871
+        }
+      ],
+      "proxy_stderr_tail": "2026-12-26 01:59:32,291 13743 INFO configuration revision 1 active: mode=strict groups=['X25519MLKEM768', 'SecP256r1MLKEM768', 'SecP384r1MLKEM1024']\n2026-12-26 01:59:32,291 13743 INFO runtime: {'python': '3.13.15', 'openssl': 'OpenSSL 3.5.8 25 Aug 2026', 'native_group_api': False, 'openssl_mlkem': True, 'detection': 'inferred', 'strict_enforcement': 'post-handshake'}\n2026-12-26 01:59:32,291 13743 WARNING Python 3.13.15 has no SSLSocket.group(); negotiated groups are INFERRED from the ClientHello and Strict mode is enforced post-handshake. Use Python >= 3.15 for authoritative detection and in-handshake enforcement.\n2026-12-26 01:59:32,291 13743 INFO listening on 127.0.0.1:8653 (1 worker)\n"
+    },
+    {
+      "label": "posths-3.14.8",
+      "runtime": {
+        "python": "3.14.8",
+        "openssl": "OpenSSL 3.6.5 29 Sep 2026",
+        "native": false
+      },
+      "mode": "strict",
+      "cases": [
+        {
+          "case": "classical_x25519",
+          "client": {
+            "groups_offered": "X25519:secp256r1",
+            "handshake": "completed",
+            "group": "x25519",
+            "request_sent": true,
+            "response_bytes": 0,
+            "error": null
+          },
+          "capture": {
+            "client_to_proxy_tls_frames": [
+              {
+                "frame": "5",
+                "content_types": "22",
+                "lengths": "232",
+                "hs_types": "1"
+              },
+              {
+                "frame": "9",
+                "content_types": "20,22",
+                "lengths": "1,69",
+                "hs_types": "20"
+              },
+              {
+                "frame": "11",
+                "content_types": "23",
+                "lengths": "94",
+                "hs_types": ""
+              }
+            ],
+            "decrypted_http_request": "GET\t/echo?secret=HNDL-CANARY",
+            "canary_in_decrypted_capture": true
+          },
+          "pcap": "results/r2/pcap/posths-3.14.8_classical_x25519.pcapng"
+        },
+        {
+          "case": "pqc_control",
+          "client": {
+            "groups_offered": "X25519MLKEM768:X25519",
+            "handshake": "completed",
+            "group": "X25519MLKEM768",
+            "request_sent": true,
+            "response_bytes": 535,
+            "error": null
+          },
+          "capture": {
+            "client_to_proxy_tls_frames": [
+              {
+                "frame": "5",
+                "content_types": "22",
+                "lengths": "1416",
+                "hs_types": "1"
+              },
+              {
+                "frame": "9",
+                "content_types": "20,22",
+                "lengths": "1,69",
+                "hs_types": "20"
+              },
+              {
+                "frame": "11",
+                "content_types": "23",
+                "lengths": "94",
+                "hs_types": ""
+              }
+            ],
+            "decrypted_http_request": "GET\t/echo?secret=HNDL-CANARY",
+            "canary_in_decrypted_capture": true
+          },
+          "pcap": "results/r2/pcap/posths-3.14.8_pqc_control.pcapng"
+        }
+      ],
+      "session_log": [
+        {
+          "conn": "13758-1",
+          "client_ip": "127.0.0.1",
+          "mode": "strict",
+          "revision": 1,
+          "client_offer": "unknown",
+          "clienthello_error": "connection closed before complete ClientHello",
+          "pqc_status": "handshake_error",
+          "outcome": "closed_in_handshake",
+          "reason": "no parsable ClientHello",
+          "tls_error": "[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)",
+          "handshake_ms": 0.132,
+          "ts": 1798239578.870989
+        },
+        {
+          "conn": "13758-2",
+          "client_ip": "127.0.0.1",
+          "mode": "strict",
+          "revision": 1,
+          "sni": "localhost",
+          "offered_groups": [
+            "x25519",
+            "secp256r1"
+          ],
+          "key_share_groups": [
+            "x25519"
+          ],
+          "clienthello_bytes": 237,
+          "clienthello_segments_at_1460": 1,
+          "obsolete_kyber_offered": false,
+          "client_pqc_sigalgs": [
+            "mldsa65",
+            "mldsa87",
+            "mldsa44"
+          ],
+          "client_offer": "classical_only",
+          "tls_version": "TLSv1.3",
+          "cipher_suite": "TLS_AES_256_GCM_SHA384",
+          "group": "x25519",
+          "group_source": "inferred",
+          "pqc_status": "rejected",
+          "reason": "strict mode: negotiated x25519 is not ML-KEM",
+          "handshake_ms": 5.325,
+          "resumed": false,
+          "outcome": "closed_after_handshake",
+          "ts": 1798239580.696126
+        },
+        {
+          "conn": "13758-3",
+          "client_ip": "127.0.0.1",
+          "mode": "strict",
+          "revision": 1,
+          "sni": "localhost",
+          "offered_groups": [
+            "X25519MLKEM768",
+            "x25519"
+          ],
+          "key_share_groups": [
+            "X25519MLKEM768"
+          ],
+          "clienthello_bytes": 1421,
+          "clienthello_segments_at_1460": 1,
+          "obsolete_kyber_offered": false,
+          "client_pqc_sigalgs": [
+            "mldsa65",
+            "mldsa87",
+            "mldsa44"
+          ],
+          "client_offer": "pqc_keyshare_sent",
+          "tls_version": "TLSv1.3",
+          "cipher_suite": "TLS_AES_256_GCM_SHA384",
+          "group": "X25519MLKEM768",
+          "group_source": "inferred",
+          "pqc_status": "full_pqc",
+          "reason": "negotiated X25519MLKEM768",
+          "handshake_ms": 5.96,
+          "resumed": false,
+          "outcome": "served",
+          "requests": 1,
+          "http_status": {
+            "200": 1
+          },
+          "duration_ms": 26.716,
+          "ts": 1798239583.4649138
+        }
+      ],
+      "proxy_stderr_tail": "2026-12-26 01:59:38,855 13758 INFO configuration revision 1 active: mode=strict groups=['X25519MLKEM768', 'SecP256r1MLKEM768', 'SecP384r1MLKEM1024']\n2026-12-26 01:59:38,855 13758 INFO runtime: {'python': '3.14.8', 'openssl': 'OpenSSL 3.6.5 29 Sep 2026', 'native_group_api': False, 'openssl_mlkem': True, 'detection': 'inferred', 'strict_enforcement': 'post-handshake'}\n2026-12-26 01:59:38,855 13758 WARNING Python 3.14.8 has no SSLSocket.group(); negotiated groups are INFERRED from the ClientHello and Strict mode is enforced post-handshake. Use Python >= 3.15 for authoritative detection and in-handshake enforcement.\n2026-12-26 01:59:38,856 13758 INFO listening on 127.0.0.1:8663 (1 worker)\n"
+    }
+  ]
+}

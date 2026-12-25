@@ -1,0 +1,917 @@
+{
+  "experiment": "E1 enforcement paths",
+  "results": [
+    {
+      "label": "conf-3.10.22",
+      "runtime": {
+        "python": "3.10.22",
+        "openssl": "OpenSSL 3.5.9 29 Sep 2026",
+        "native": false
+      },
+      "method_requested": "openssl-conf",
+      "mode": "strict",
+      "cases": [
+        {
+          "case": "classical_x25519",
+          "client": {
+            "groups_offered": "X25519:secp256r1",
+            "handshake": "failed",
+            "group": null,
+            "request_sent": false,
+            "response_bytes": 0,
+            "error": "SSLError: [SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1148)"
+          },
+          "capture": {
+            "client_to_proxy_tls_frames": [
+              {
+                "frame": "5",
+                "content_types": "22",
+                "lengths": "232",
+                "hs_types": "1"
+              }
+            ],
+            "decrypted_http_request": null,
+            "canary_in_decrypted_capture": false
+          },
+          "pcap": "results/r2/pcap/conf-3.10.22_classical_x25519.pcapng"
+        },
+        {
+          "case": "pqc_control",
+          "client": {
+            "groups_offered": "X25519MLKEM768:X25519",
+            "handshake": "completed",
+            "group": "X25519MLKEM768",
+            "request_sent": true,
+            "response_bytes": 535,
+            "error": null
+          },
+          "capture": {
+            "client_to_proxy_tls_frames": [
+              {
+                "frame": "5",
+                "content_types": "22",
+                "lengths": "1416",
+                "hs_types": "1"
+              },
+              {
+                "frame": "9",
+                "content_types": "20,22",
+                "lengths": "1,69",
+                "hs_types": "20"
+              },
+              {
+                "frame": "11",
+                "content_types": "23",
+                "lengths": "94",
+                "hs_types": ""
+              }
+            ],
+            "decrypted_http_request": "GET\t/echo?secret=HNDL-CANARY",
+            "canary_in_decrypted_capture": true
+          },
+          "pcap": "results/r2/pcap/conf-3.10.22_pqc_control.pcapng"
+        }
+      ],
+      "session_log": [
+        {
+          "conn": "14547-1",
+          "client_ip": "127.0.0.1",
+          "mode": "strict",
+          "revision": 1,
+          "enforcement_level": "in-handshake",
+          "enforcement_path": "openssl-conf",
+          "client_offer": "unknown",
+          "clienthello_error": "connection closed before complete ClientHello",
+          "pqc_status": "handshake_error",
+          "outcome": "closed_in_handshake",
+          "reason": "no parsable ClientHello",
+          "tls_error": "[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1017)",
+          "handshake_ms": 0.135,
+          "ts": 1798239924.052398
+        },
+        {
+          "conn": "14547-2",
+          "client_ip": "127.0.0.1",
+          "mode": "strict",
+          "revision": 1,
+          "enforcement_level": "in-handshake",
+          "enforcement_path": "openssl-conf",
+          "sni": "localhost",
+          "offered_groups": [
+            "x25519",
+            "secp256r1"
+          ],
+          "key_share_groups": [
+            "x25519"
+          ],
+          "clienthello_bytes": 237,
+          "clienthello_segments_at_1460": 1,
+          "obsolete_kyber_offered": false,
+          "client_pqc_sigalgs": [
+            "mldsa65",
+            "mldsa87",
+            "mldsa44"
+          ],
+          "client_offer": "classical_only",
+          "pqc_status": "rejected",
+          "outcome": "closed_in_handshake",
+          "reason": "strict mode: client offers no ML-KEM group",
+          "tls_error": "[SSL: NO_SUITABLE_KEY_SHARE] no suitable key share (_ssl.c:1017)",
+          "handshake_ms": 3.169,
+          "ts": 1798239925.879584
+        },
+        {
+          "conn": "14547-3",
+          "client_ip": "127.0.0.1",
+          "mode": "strict",
+          "revision": 1,
+          "enforcement_level": "in-handshake",
+          "enforcement_path": "openssl-conf",
+          "sni": "localhost",
+          "offered_groups": [
+            "X25519MLKEM768",
+            "x25519"
+          ],
+          "key_share_groups": [
+            "X25519MLKEM768"
+          ],
+          "clienthello_bytes": 1421,
+          "clienthello_segments_at_1460": 1,
+          "obsolete_kyber_offered": false,
+          "client_pqc_sigalgs": [
+            "mldsa65",
+            "mldsa87",
+            "mldsa44"
+          ],
+          "client_offer": "pqc_keyshare_sent",
+          "tls_version": "TLSv1.3",
+          "cipher_suite": "TLS_AES_256_GCM_SHA384",
+          "group": "X25519MLKEM768",
+          "group_source": "inferred",
+          "pqc_status": "full_pqc",
+          "reason": "negotiated X25519MLKEM768",
+          "handshake_ms": 6.522,
+          "resumed": false,
+          "outcome": "served",
+          "requests": 1,
+          "http_status": {
+            "200": 1
+          },
+          "duration_ms": 14.141,
+          "ts": 1798239928.63936
+        }
+      ],
+      "proxy_stderr_tail": "2026-12-26 02:05:23,945 14547 WARNING re-executing under OPENSSL_CONF=/Users/walidaljoby/Desktop/01_Research/Research/Quantum-Safe Reverse/Review/work/code/lab/.pqproxy-openssl-501.cnf (policy c3735fb1dbec190c) for in-handshake enforcement\n2026-12-26 02:05:23,980 14547 INFO configuration revision 1 active: mode=strict groups=['X25519MLKEM768', 'SecP256r1MLKEM768', 'SecP384r1MLKEM1024']\n2026-12-26 02:05:23,980 14547 INFO runtime: {'python': '3.10.22', 'openssl': 'OpenSSL 3.5.9 29 Sep 2026', 'native_group_api': False, 'openssl_mlkem': True, 'enforcement_path': 'openssl-conf', 'enforcement_level': 'in-handshake', 'detection': 'inferred', 'enforcement_note': 'OPENSSL_CONF system_default Groups (self-test passed, mode=strict)', 'session_tickets': 2, 'psk_ke_allowed': False, 'early_data': False}\n2026-12-26 02:05:23,980 14547 INFO enforcement: path=openssl-conf level=in-handshake (OPENSSL_CONF system_default Groups (self-test passed, mode=strict))\n2026-12-26 02:05:23,980 14547 INFO listening on 127.0.0.1:8643 (1 worker)\n",
+      "matrix": {
+        "permissive": {
+          "pqc_browser": {
+            "result": "served",
+            "client_group": "X25519MLKEM768",
+            "version": "TLSv1.3",
+            "proxy_log": {
+              "group": "X25519MLKEM768",
+              "group_source": "inferred",
+              "pqc_status": "full_pqc",
+              "outcome": "served",
+              "reason": "negotiated X25519MLKEM768",
+              "enforcement_path": "openssl-conf",
+              "enforcement_level": "in-handshake"
+            }
+          },
+          "pqc_no_keyshare": {
+            "result": "http 502",
+            "client_group": "X25519MLKEM768",
+            "version": "TLSv1.3",
+            "proxy_log": {
+              "group": "X25519MLKEM768",
+              "group_source": "inferred",
+              "pqc_status": "full_pqc",
+              "outcome": "served",
+              "reason": "negotiated X25519MLKEM768",
+              "enforcement_path": "openssl-conf",
+              "enforcement_level": "in-handshake"
+            }
+          },
+          "classical_tls13": {
+            "result": "served",
+            "client_group": "x25519",
+            "version": "TLSv1.3",
+            "proxy_log": {
+              "group": "X25519",
+              "group_source": "inferred",
+              "pqc_status": "degraded",
+              "outcome": "served",
+              "reason": "permissive fallback to X25519 (TLSv1.3)",
+              "enforcement_path": "openssl-conf",
+              "enforcement_level": "in-handshake"
+            }
+          },
+          "classical_tls12": {
+            "result": "http 502",
+            "client_group": "x25519",
+            "version": "TLSv1.2",
+            "proxy_log": {
+              "group": "X25519",
+              "group_source": "inferred",
+              "pqc_status": "degraded",
+              "outcome": "served",
+              "reason": "permissive fallback to X25519 (TLSv1.2)",
+              "enforcement_path": "openssl-conf",
+              "enforcement_level": "in-handshake"
+            }
+          },
+          "mlkem_pure": {
+            "result": "refused",
+            "error": "[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1148)",
+            "proxy_log": {
+              "group": null,
+              "group_source": null,
+              "pqc_status": "handshake_error",
+              "outcome": "closed_in_handshake",
+              "reason": "handshake failed",
+              "enforcement_path": "openssl-conf",
+              "enforcement_level": "in-handshake"
+            }
+          }
+        },
+        "strict": {
+          "pqc_browser": {
+            "result": "served",
+            "client_group": "X25519MLKEM768",
+            "version": "TLSv1.3",
+            "proxy_log": {
+              "group": "X25519MLKEM768",
+              "group_source": "inferred",
+              "pqc_status": "full_pqc",
+              "outcome": "served",
+              "reason": "negotiated X25519MLKEM768",
+              "enforcement_path": "openssl-conf",
+              "enforcement_level": "in-handshake"
+            }
+          },
+          "pqc_no_keyshare": {
+            "result": "http 502",
+            "client_group": "X25519MLKEM768",
+            "version": "TLSv1.3",
+            "proxy_log": {
+              "group": "X25519MLKEM768",
+              "group_source": "inferred",
+              "pqc_status": "full_pqc",
+              "outcome": "served",
+              "reason": "negotiated X25519MLKEM768",
+              "enforcement_path": "openssl-conf",
+              "enforcement_level": "in-handshake"
+            }
+          },
+          "classical_tls13": {
+            "result": "refused",
+            "error": "[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1148)",
+            "proxy_log": {
+              "group": null,
+              "group_source": null,
+              "pqc_status": "rejected",
+              "outcome": "closed_in_handshake",
+              "reason": "strict mode: client offers no ML-KEM group",
+              "enforcement_path": "openssl-conf",
+              "enforcement_level": "in-handshake"
+            }
+          },
+          "classical_tls12": {
+            "result": "refused",
+            "error": "[SSL: TLSV1_ALERT_PROTOCOL_VERSION] tlsv1 alert protocol version (_ssl.c:1148)",
+            "proxy_log": {
+              "group": null,
+              "group_source": null,
+              "pqc_status": "rejected",
+              "outcome": "closed_in_handshake",
+              "reason": "strict mode: client does not offer TLS 1.3",
+              "enforcement_path": "openssl-conf",
+              "enforcement_level": "in-handshake"
+            }
+          },
+          "mlkem_pure": {
+            "result": "refused",
+            "error": "[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1148)",
+            "proxy_log": {
+              "group": null,
+              "group_source": null,
+              "pqc_status": "rejected",
+              "outcome": "closed_in_handshake",
+              "reason": "strict mode: no ML-KEM group in common with server policy",
+              "enforcement_path": "openssl-conf",
+              "enforcement_level": "in-handshake"
+            }
+          }
+        }
+      }
+    },
+    {
+      "label": "conf-3.11.18",
+      "runtime": {
+        "python": "3.11.18",
+        "openssl": "OpenSSL 3.5.10 1 Dec 2026",
+        "native": false
+      },
+      "method_requested": "openssl-conf",
+      "mode": "strict",
+      "cases": [
+        {
+          "case": "classical_x25519",
+          "client": {
+            "groups_offered": "X25519:secp256r1",
+            "handshake": "failed",
+            "group": null,
+            "request_sent": false,
+            "response_bytes": 0,
+            "error": "SSLError: [SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1148)"
+          },
+          "capture": {
+            "client_to_proxy_tls_frames": [
+              {
+                "frame": "5",
+                "content_types": "22",
+                "lengths": "232",
+                "hs_types": "1"
+              }
+            ],
+            "decrypted_http_request": null,
+            "canary_in_decrypted_capture": false
+          },
+          "pcap": "results/r2/pcap/conf-3.11.18_classical_x25519.pcapng"
+        },
+        {
+          "case": "pqc_control",
+          "client": {
+            "groups_offered": "X25519MLKEM768:X25519",
+            "handshake": "completed",
+            "group": "X25519MLKEM768",
+            "request_sent": true,
+            "response_bytes": 535,
+            "error": null
+          },
+          "capture": {
+            "client_to_proxy_tls_frames": [
+              {
+                "frame": "5",
+                "content_types": "22",
+                "lengths": "1416",
+                "hs_types": "1"
+              },
+              {
+                "frame": "9",
+                "content_types": "20,22",
+                "lengths": "1,69",
+                "hs_types": "20"
+              },
+              {
+                "frame": "11",
+                "content_types": "23",
+                "lengths": "94",
+                "hs_types": ""
+              }
+            ],
+            "decrypted_http_request": "GET\t/echo?secret=HNDL-CANARY",
+            "canary_in_decrypted_capture": true
+          },
+          "pcap": "results/r2/pcap/conf-3.11.18_pqc_control.pcapng"
+        }
+      ],
+      "session_log": [
+        {
+          "conn": "14563-1",
+          "client_ip": "127.0.0.1",
+          "mode": "strict",
+          "revision": 1,
+          "enforcement_level": "in-handshake",
+          "enforcement_path": "openssl-conf",
+          "client_offer": "unknown",
+          "clienthello_error": "connection closed before complete ClientHello",
+          "pqc_status": "handshake_error",
+          "outcome": "closed_in_handshake",
+          "reason": "no parsable ClientHello",
+          "tls_error": "[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1018)",
+          "handshake_ms": 0.601,
+          "ts": 1798239935.355836
+        },
+        {
+          "conn": "14563-2",
+          "client_ip": "127.0.0.1",
+          "mode": "strict",
+          "revision": 1,
+          "enforcement_level": "in-handshake",
+          "enforcement_path": "openssl-conf",
+          "sni": "localhost",
+          "offered_groups": [
+            "x25519",
+            "secp256r1"
+          ],
+          "key_share_groups": [
+            "x25519"
+          ],
+          "clienthello_bytes": 237,
+          "clienthello_segments_at_1460": 1,
+          "obsolete_kyber_offered": false,
+          "client_pqc_sigalgs": [
+            "mldsa65",
+            "mldsa87",
+            "mldsa44"
+          ],
+          "client_offer": "classical_only",
+          "pqc_status": "rejected",
+          "outcome": "closed_in_handshake",
+          "reason": "strict mode: client offers no ML-KEM group",
+          "tls_error": "[SSL: NO_SUITABLE_KEY_SHARE] no suitable key share (_ssl.c:1018)",
+          "handshake_ms": 0.861,
+          "ts": 1798239937.168991
+        },
+        {
+          "conn": "14563-3",
+          "client_ip": "127.0.0.1",
+          "mode": "strict",
+          "revision": 1,
+          "enforcement_level": "in-handshake",
+          "enforcement_path": "openssl-conf",
+          "sni": "localhost",
+          "offered_groups": [
+            "X25519MLKEM768",
+            "x25519"
+          ],
+          "key_share_groups": [
+            "X25519MLKEM768"
+          ],
+          "clienthello_bytes": 1421,
+          "clienthello_segments_at_1460": 1,
+          "obsolete_kyber_offered": false,
+          "client_pqc_sigalgs": [
+            "mldsa65",
+            "mldsa87",
+            "mldsa44"
+          ],
+          "client_offer": "pqc_keyshare_sent",
+          "tls_version": "TLSv1.3",
+          "cipher_suite": "TLS_AES_256_GCM_SHA384",
+          "group": "X25519MLKEM768",
+          "group_source": "inferred",
+          "pqc_status": "full_pqc",
+          "reason": "negotiated X25519MLKEM768",
+          "handshake_ms": 7.214,
+          "resumed": false,
+          "outcome": "served",
+          "requests": 1,
+          "http_status": {
+            "200": 1
+          },
+          "duration_ms": 16.399,
+          "ts": 1798239939.9171178
+        }
+      ],
+      "proxy_stderr_tail": "2026-12-26 02:05:34,998 14563 WARNING re-executing under OPENSSL_CONF=/Users/walidaljoby/Desktop/01_Research/Research/Quantum-Safe Reverse/Review/work/code/lab/.pqproxy-openssl-501.cnf (policy c3735fb1dbec190c) for in-handshake enforcement\n2026-12-26 02:05:35,286 14563 INFO configuration revision 1 active: mode=strict groups=['X25519MLKEM768', 'SecP256r1MLKEM768', 'SecP384r1MLKEM1024']\n2026-12-26 02:05:35,286 14563 INFO runtime: {'python': '3.11.18', 'openssl': 'OpenSSL 3.5.10 1 Dec 2026', 'native_group_api': False, 'openssl_mlkem': True, 'enforcement_path': 'openssl-conf', 'enforcement_level': 'in-handshake', 'detection': 'inferred', 'enforcement_note': 'OPENSSL_CONF system_default Groups (self-test passed, mode=strict)', 'session_tickets': 2, 'psk_ke_allowed': False, 'early_data': False}\n2026-12-26 02:05:35,286 14563 INFO enforcement: path=openssl-conf level=in-handshake (OPENSSL_CONF system_default Groups (self-test passed, mode=strict))\n2026-12-26 02:05:35,286 14563 INFO listening on 127.0.0.1:8653 (1 worker)\n",
+      "matrix": {
+        "permissive": {
+          "pqc_browser": {
+            "result": "served",
+            "client_group": "X25519MLKEM768",
+            "version": "TLSv1.3",
+            "proxy_log": {
+              "group": "X25519MLKEM768",
+              "group_source": "inferred",
+              "pqc_status": "full_pqc",
+              "outcome": "served",
+              "reason": "negotiated X25519MLKEM768",
+              "enforcement_path": "openssl-conf",
+              "enforcement_level": "in-handshake"
+            }
+          },
+          "pqc_no_keyshare": {
+            "result": "served",
+            "client_group": "X25519MLKEM768",
+            "version": "TLSv1.3",
+            "proxy_log": {
+              "group": "X25519MLKEM768",
+              "group_source": "inferred",
+              "pqc_status": "full_pqc",
+              "outcome": "served",
+              "reason": "negotiated X25519MLKEM768",
+              "enforcement_path": "openssl-conf",
+              "enforcement_level": "in-handshake"
+            }
+          },
+          "classical_tls13": {
+            "result": "served",
+            "client_group": "x25519",
+            "version": "TLSv1.3",
+            "proxy_log": {
+              "group": "X25519",
+              "group_source": "inferred",
+              "pqc_status": "degraded",
+              "outcome": "served",
+              "reason": "permissive fallback to X25519 (TLSv1.3)",
+              "enforcement_path": "openssl-conf",
+              "enforcement_level": "in-handshake"
+            }
+          },
+          "classical_tls12": {
+            "result": "served",
+            "client_group": "x25519",
+            "version": "TLSv1.2",
+            "proxy_log": {
+              "group": "X25519",
+              "group_source": "inferred",
+              "pqc_status": "degraded",
+              "outcome": "served",
+              "reason": "permissive fallback to X25519 (TLSv1.2)",
+              "enforcement_path": "openssl-conf",
+              "enforcement_level": "in-handshake"
+            }
+          },
+          "mlkem_pure": {
+            "result": "refused",
+            "error": "[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1148)",
+            "proxy_log": {
+              "group": null,
+              "group_source": null,
+              "pqc_status": "handshake_error",
+              "outcome": "closed_in_handshake",
+              "reason": "handshake failed",
+              "enforcement_path": "openssl-conf",
+              "enforcement_level": "in-handshake"
+            }
+          }
+        },
+        "strict": {
+          "pqc_browser": {
+            "result": "served",
+            "client_group": "X25519MLKEM768",
+            "version": "TLSv1.3",
+            "proxy_log": {
+              "group": "X25519MLKEM768",
+              "group_source": "inferred",
+              "pqc_status": "full_pqc",
+              "outcome": "served",
+              "reason": "negotiated X25519MLKEM768",
+              "enforcement_path": "openssl-conf",
+              "enforcement_level": "in-handshake"
+            }
+          },
+          "pqc_no_keyshare": {
+            "result": "served",
+            "client_group": "X25519MLKEM768",
+            "version": "TLSv1.3",
+            "proxy_log": {
+              "group": "X25519MLKEM768",
+              "group_source": "inferred",
+              "pqc_status": "full_pqc",
+              "outcome": "served",
+              "reason": "negotiated X25519MLKEM768",
+              "enforcement_path": "openssl-conf",
+              "enforcement_level": "in-handshake"
+            }
+          },
+          "classical_tls13": {
+            "result": "refused",
+            "error": "[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1148)",
+            "proxy_log": {
+              "group": null,
+              "group_source": null,
+              "pqc_status": "rejected",
+              "outcome": "closed_in_handshake",
+              "reason": "strict mode: client offers no ML-KEM group",
+              "enforcement_path": "openssl-conf",
+              "enforcement_level": "in-handshake"
+            }
+          },
+          "classical_tls12": {
+            "result": "refused",
+            "error": "[SSL: TLSV1_ALERT_PROTOCOL_VERSION] tlsv1 alert protocol version (_ssl.c:1148)",
+            "proxy_log": {
+              "group": null,
+              "group_source": null,
+              "pqc_status": "rejected",
+              "outcome": "closed_in_handshake",
+              "reason": "strict mode: client does not offer TLS 1.3",
+              "enforcement_path": "openssl-conf",
+              "enforcement_level": "in-handshake"
+            }
+          },
+          "mlkem_pure": {
+            "result": "refused",
+            "error": "[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1148)",
+            "proxy_log": {
+              "group": null,
+              "group_source": null,
+              "pqc_status": "rejected",
+              "outcome": "closed_in_handshake",
+              "reason": "strict mode: no ML-KEM group in common with server policy",
+              "enforcement_path": "openssl-conf",
+              "enforcement_level": "in-handshake"
+            }
+          }
+        }
+      }
+    },
+    {
+      "label": "conf-3.12.16",
+      "runtime": {
+        "python": "3.12.16",
+        "openssl": "OpenSSL 3.5.10 1 Dec 2026",
+        "native": false
+      },
+      "method_requested": "openssl-conf",
+      "mode": "strict",
+      "cases": [
+        {
+          "case": "classical_x25519",
+          "client": {
+            "groups_offered": "X25519:secp256r1",
+            "handshake": "failed",
+            "group": null,
+            "request_sent": false,
+            "response_bytes": 0,
+            "error": "SSLError: [SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1148)"
+          },
+          "capture": {
+            "client_to_proxy_tls_frames": [
+              {
+                "frame": "5",
+                "content_types": "22",
+                "lengths": "232",
+                "hs_types": "1"
+              }
+            ],
+            "decrypted_http_request": null,
+            "canary_in_decrypted_capture": false
+          },
+          "pcap": "results/r2/pcap/conf-3.12.16_classical_x25519.pcapng"
+        },
+        {
+          "case": "pqc_control",
+          "client": {
+            "groups_offered": "X25519MLKEM768:X25519",
+            "handshake": "completed",
+            "group": "X25519MLKEM768",
+            "request_sent": true,
+            "response_bytes": 535,
+            "error": null
+          },
+          "capture": {
+            "client_to_proxy_tls_frames": [
+              {
+                "frame": "5",
+                "content_types": "22",
+                "lengths": "1416",
+                "hs_types": "1"
+              },
+              {
+                "frame": "9",
+                "content_types": "20,22",
+                "lengths": "1,69",
+                "hs_types": "20"
+              },
+              {
+                "frame": "11",
+                "content_types": "23",
+                "lengths": "94",
+                "hs_types": ""
+              }
+            ],
+            "decrypted_http_request": "GET\t/echo?secret=HNDL-CANARY",
+            "canary_in_decrypted_capture": true
+          },
+          "pcap": "results/r2/pcap/conf-3.12.16_pqc_control.pcapng"
+        }
+      ],
+      "session_log": [
+        {
+          "conn": "14579-1",
+          "client_ip": "127.0.0.1",
+          "mode": "strict",
+          "revision": 1,
+          "enforcement_level": "in-handshake",
+          "enforcement_path": "openssl-conf",
+          "client_offer": "unknown",
+          "clienthello_error": "connection closed before complete ClientHello",
+          "pqc_status": "handshake_error",
+          "outcome": "closed_in_handshake",
+          "reason": "no parsable ClientHello",
+          "tls_error": "[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)",
+          "handshake_ms": 0.498,
+          "ts": 1798239946.6592808
+        },
+        {
+          "conn": "14579-2",
+          "client_ip": "127.0.0.1",
+          "mode": "strict",
+          "revision": 1,
+          "enforcement_level": "in-handshake",
+          "enforcement_path": "openssl-conf",
+          "sni": "localhost",
+          "offered_groups": [
+            "x25519",
+            "secp256r1"
+          ],
+          "key_share_groups": [
+            "x25519"
+          ],
+          "clienthello_bytes": 237,
+          "clienthello_segments_at_1460": 1,
+          "obsolete_kyber_offered": false,
+          "client_pqc_sigalgs": [
+            "mldsa65",
+            "mldsa87",
+            "mldsa44"
+          ],
+          "client_offer": "classical_only",
+          "pqc_status": "rejected",
+          "outcome": "closed_in_handshake",
+          "reason": "strict mode: client offers no ML-KEM group",
+          "tls_error": "[SSL: NO_SUITABLE_KEY_SHARE] no suitable key share (_ssl.c:1011)",
+          "handshake_ms": 0.839,
+          "ts": 1798239948.476793
+        },
+        {
+          "conn": "14579-3",
+          "client_ip": "127.0.0.1",
+          "mode": "strict",
+          "revision": 1,
+          "enforcement_level": "in-handshake",
+          "enforcement_path": "openssl-conf",
+          "sni": "localhost",
+          "offered_groups": [
+            "X25519MLKEM768",
+            "x25519"
+          ],
+          "key_share_groups": [
+            "X25519MLKEM768"
+          ],
+          "clienthello_bytes": 1421,
+          "clienthello_segments_at_1460": 1,
+          "obsolete_kyber_offered": false,
+          "client_pqc_sigalgs": [
+            "mldsa65",
+            "mldsa87",
+            "mldsa44"
+          ],
+          "client_offer": "pqc_keyshare_sent",
+          "tls_version": "TLSv1.3",
+          "cipher_suite": "TLS_AES_256_GCM_SHA384",
+          "group": "X25519MLKEM768",
+          "group_source": "inferred",
+          "pqc_status": "full_pqc",
+          "reason": "negotiated X25519MLKEM768",
+          "handshake_ms": 5.316,
+          "resumed": false,
+          "outcome": "served",
+          "requests": 1,
+          "http_status": {
+            "200": 1
+          },
+          "duration_ms": 11.541,
+          "ts": 1798239951.2196338
+        }
+      ],
+      "proxy_stderr_tail": "2026-12-26 02:05:46,342 14579 WARNING re-executing under OPENSSL_CONF=/Users/walidaljoby/Desktop/01_Research/Research/Quantum-Safe Reverse/Review/work/code/lab/.pqproxy-openssl-501.cnf (policy c3735fb1dbec190c) for in-handshake enforcement\n2026-12-26 02:05:46,639 14579 INFO configuration revision 1 active: mode=strict groups=['X25519MLKEM768', 'SecP256r1MLKEM768', 'SecP384r1MLKEM1024']\n2026-12-26 02:05:46,639 14579 INFO runtime: {'python': '3.12.16', 'openssl': 'OpenSSL 3.5.10 1 Dec 2026', 'native_group_api': False, 'openssl_mlkem': True, 'enforcement_path': 'openssl-conf', 'enforcement_level': 'in-handshake', 'detection': 'inferred', 'enforcement_note': 'OPENSSL_CONF system_default Groups (self-test passed, mode=strict)', 'session_tickets': 2, 'psk_ke_allowed': False, 'early_data': False}\n2026-12-26 02:05:46,640 14579 INFO enforcement: path=openssl-conf level=in-handshake (OPENSSL_CONF system_default Groups (self-test passed, mode=strict))\n2026-12-26 02:05:46,640 14579 INFO listening on 127.0.0.1:8663 (1 worker)\n",
+      "matrix": {
+        "permissive": {
+          "pqc_browser": {
+            "result": "served",
+            "client_group": "X25519MLKEM768",
+            "version": "TLSv1.3",
+            "proxy_log": {
+              "group": "X25519MLKEM768",
+              "group_source": "inferred",
+              "pqc_status": "full_pqc",
+              "outcome": "served",
+              "reason": "negotiated X25519MLKEM768",
+              "enforcement_path": "openssl-conf",
+              "enforcement_level": "in-handshake"
+            }
+          },
+          "pqc_no_keyshare": {
+            "result": "served",
+            "client_group": "X25519MLKEM768",
+            "version": "TLSv1.3",
+            "proxy_log": {
+              "group": "X25519MLKEM768",
+              "group_source": "inferred",
+              "pqc_status": "full_pqc",
+              "outcome": "served",
+              "reason": "negotiated X25519MLKEM768",
+              "enforcement_path": "openssl-conf",
+              "enforcement_level": "in-handshake"
+            }
+          },
+          "classical_tls13": {
+            "result": "served",
+            "client_group": "x25519",
+            "version": "TLSv1.3",
+            "proxy_log": {
+              "group": "X25519",
+              "group_source": "inferred",
+              "pqc_status": "degraded",
+              "outcome": "served",
+              "reason": "permissive fallback to X25519 (TLSv1.3)",
+              "enforcement_path": "openssl-conf",
+              "enforcement_level": "in-handshake"
+            }
+          },
+          "classical_tls12": {
+            "result": "served",
+            "client_group": "x25519",
+            "version": "TLSv1.2",
+            "proxy_log": {
+              "group": "X25519",
+              "group_source": "inferred",
+              "pqc_status": "degraded",
+              "outcome": "served",
+              "reason": "permissive fallback to X25519 (TLSv1.2)",
+              "enforcement_path": "openssl-conf",
+              "enforcement_level": "in-handshake"
+            }
+          },
+          "mlkem_pure": {
+            "result": "refused",
+            "error": "[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1148)",
+            "proxy_log": {
+              "group": null,
+              "group_source": null,
+              "pqc_status": "handshake_error",
+              "outcome": "closed_in_handshake",
+              "reason": "handshake failed",
+              "enforcement_path": "openssl-conf",
+              "enforcement_level": "in-handshake"
+            }
+          }
+        },
+        "strict": {
+          "pqc_browser": {
+            "result": "served",
+            "client_group": "X25519MLKEM768",
+            "version": "TLSv1.3",
+            "proxy_log": {
+              "group": "X25519MLKEM768",
+              "group_source": "inferred",
+              "pqc_status": "full_pqc",
+              "outcome": "served",
+              "reason": "negotiated X25519MLKEM768",
+              "enforcement_path": "openssl-conf",
+              "enforcement_level": "in-handshake"
+            }
+          },
+          "pqc_no_keyshare": {
+            "result": "served",
+            "client_group": "X25519MLKEM768",
+            "version": "TLSv1.3",
+            "proxy_log": {
+              "group": "X25519MLKEM768",
+              "group_source": "inferred",
+              "pqc_status": "full_pqc",
+              "outcome": "served",
+              "reason": "negotiated X25519MLKEM768",
+              "enforcement_path": "openssl-conf",
+              "enforcement_level": "in-handshake"
+            }
+          },
+          "classical_tls13": {
+            "result": "refused",
+            "error": "[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1148)",
+            "proxy_log": {
+              "group": null,
+              "group_source": null,
+              "pqc_status": "rejected",
+              "outcome": "closed_in_handshake",
+              "reason": "strict mode: client offers no ML-KEM group",
+              "enforcement_path": "openssl-conf",
+              "enforcement_level": "in-handshake"
+            }
+          },
+          "classical_tls12": {
+            "result": "refused",
+            "error": "[SSL: TLSV1_ALERT_PROTOCOL_VERSION] tlsv1 alert protocol version (_ssl.c:1148)",
+            "proxy_log": {
+              "group": null,
+              "group_source": null,
+              "pqc_status": "rejected",
+              "outcome": "closed_in_handshake",
+              "reason": "strict mode: client does not offer TLS 1.3",
+              "enforcement_path": "openssl-conf",
+              "enforcement_level": "in-handshake"
+            }
+          },
+          "mlkem_pure": {
+            "result": "refused",
+            "error": "[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1148)",
+            "proxy_log": {
+              "group": null,
+              "group_source": null,
+              "pqc_status": "rejected",
+              "outcome": "closed_in_handshake",
+              "reason": "strict mode: no ML-KEM group in common with server policy",
+              "enforcement_path": "openssl-conf",
+              "enforcement_level": "in-handshake"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

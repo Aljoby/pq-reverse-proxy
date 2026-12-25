@@ -30,7 +30,10 @@ import threading
 import time
 from pathlib import Path
 
+import sys
+
 from . import config as cfgmod
+from . import enforcement
 from .http11 import (Backend, HTTPError, backend_headers, error_response, read_request,
                      relay_response)
 from .logs import JsonlLog
@@ -52,14 +55,23 @@ class Runtime:
         self._lock = threading.Lock()
         self._mtime = None
         self.snapshot = None
+        self.reexec_pending = None
         self.reload(force=True)
 
     def _build(self):
         raw = cfgmod.load(self.cfg_path)
         cfg = cfgmod.resolve(raw, self.base_dir)
+        if self.snapshot is not None and enforcement.needs_reexec(cfg):
+            # openssl-conf path: the policy is process-wide, so a new mode or group list
+            # can only take effect in a re-executed process. Stop accepting and let run()
+            # drain and re-exec; never serve the new revision under the old policy.
+            self.reexec_pending = cfg
+            raise _ReexecRequired(f"policy change to revision {cfg.get('revision')} needs a re-exec")
+        eff = enforcement.effective(cfg)
+        enforcement.check_allowed(cfg, eff)
         ext = build_external_context(cfg)
         internal = build_internal_context(cfg)
-        return {"cfg": cfg, "ext": ext, "backend": Backend(cfg, internal),
+        return {"cfg": cfg, "ext": ext, "backend": Backend(cfg, internal), "enforcement": eff,
                 "session_log": JsonlLog(cfg["logging"]["session_log"])}
 
     def reload(self, force: bool = False) -> bool:
@@ -74,6 +86,10 @@ class Runtime:
                 return False
             try:
                 snap = self._build()
+            except _ReexecRequired as e:
+                log.warning("%s", e)
+                self._mtime = m
+                return False
             except Exception as e:                 # keep serving with the old snapshot
                 if self.snapshot is None:
                     raise
@@ -88,7 +104,13 @@ class Runtime:
             return True
 
 
+class _ReexecRequired(Exception):
+    pass
+
+
 _conn_ids = itertools.count(1)
+_active = 0
+_active_lock = threading.Lock()
 
 
 def handle_connection(rt: Runtime, raw: socket.socket, addr) -> None:
@@ -97,7 +119,8 @@ def handle_connection(rt: Runtime, raw: socket.socket, addr) -> None:
     mode = cfg["enforcement"]["mode"]
     tcfg, hcfg = cfg["external_tls"], cfg["http"]
     rec = {"conn": f"{os.getpid()}-{next(_conn_ids)}", "client_ip": addr[0], "mode": mode,
-           "revision": cfg.get("revision")}
+           "revision": cfg.get("revision"), "enforcement_level": snap["enforcement"]["level"],
+           "enforcement_path": snap["enforcement"]["path"]}
     t0 = time.perf_counter()
     ch, perr = peek_client_hello(raw, float(tcfg["handshake_timeout"]))
     if ch is not None:
@@ -123,9 +146,14 @@ def handle_connection(rt: Runtime, raw: socket.socket, addr) -> None:
     hs_ms = (time.perf_counter() - t0) * 1e3
     group, source = negotiated_group(tls, ch, cfg)
     dec = decide(group, tls.version(), mode)
+    resumed = bool(tls.session_reused)
     rec.update(tls_version=tls.version(), cipher_suite=(tls.cipher() or [None])[0], group=group,
                group_source=source, pqc_status=dec.status, reason=dec.reason,
-               handshake_ms=round(hs_ms, 3), resumed=tls.session_reused)
+               handshake_ms=round(hs_ms, 3), resumed=resumed)
+    if resumed and tls.version() == "TLSv1.3":
+        # psk_ke is disabled (SSL_OP_ALLOW_NO_DHE_KEX cleared), so a resumed TLS 1.3 session
+        # must have run a fresh key exchange: psk_dhe_ke under the current group policy.
+        rec["psk_mode"] = "psk_dhe_ke" if group else "unknown"
     if hasattr(tls, "server_sigalg"):
         try:
             rec["server_sigalg"] = tls.server_sigalg()
@@ -234,15 +262,20 @@ def serve(rt: Runtime, listener: socket.socket, stop: threading.Event) -> None:
     listener.settimeout(1.0)
 
     def run(conn, addr):
+        global _active
+        with _active_lock:
+            _active += 1
         try:
             handle_connection(rt, conn, addr)
         except Exception:
             log.exception("unhandled error")
             _close(conn)
         finally:
+            with _active_lock:
+                _active -= 1
             sem.release()
 
-    while not stop.is_set():
+    while not stop.is_set() and rt.reexec_pending is None:
         try:
             conn, addr = listener.accept()
         except (socket.timeout, TimeoutError):
@@ -253,6 +286,9 @@ def serve(rt: Runtime, listener: socket.socket, stop: threading.Event) -> None:
                 break
             raise
         rt.reload()
+        if rt.reexec_pending is not None:          # policy change on the openssl-conf path
+            _close(conn)
+            break
         conn.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
         if not sem.acquire(timeout=5):
             _close(conn)
@@ -260,17 +296,37 @@ def serve(rt: Runtime, listener: socket.socket, stop: threading.Event) -> None:
         threading.Thread(target=run, args=(conn, addr), daemon=True).start()
 
 
-def run(cfg_path: str, workers: int | None = None, management: bool = True) -> None:
+def _reexec(cfg: dict, cfg_path: str) -> None:
+    env = enforcement.prepare_reexec_env(cfg, Path(cfg_path).resolve())
+    log.warning("re-executing under OPENSSL_CONF=%s (policy %s) for in-handshake enforcement",
+                env[enforcement.ENV_CONF], env[enforcement.ENV_POLICY])
+    logging.shutdown()
+    os.execve(sys.executable, [sys.executable, "-m", "pqproxy"] + sys.argv[1:], env)
+
+
+def run(cfg_path: str, workers: int | None = None, management: bool = True,
+        accept_post_handshake_strict: bool = False) -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(process)d %(levelname)s %(message)s")
-    rt = Runtime(cfg_path)
+    if accept_post_handshake_strict:
+        os.environ["PQPROXY_ACCEPT_POST_HANDSHAKE_STRICT"] = "1"
+    first = cfgmod.resolve(cfgmod.load(cfg_path), Path(cfg_path).resolve().parent)
+    if enforcement.needs_reexec(first):
+        _reexec(first, cfg_path)                   # does not return
+    try:
+        rt = Runtime(cfg_path)
+    except enforcement.EnforcementError as e:
+        log.error("%s", e)
+        raise SystemExit(2)
     cfg = rt.snapshot["cfg"]
     workers = workers or int(cfg["workers"])
-    caps = runtime_capabilities()
+    caps = runtime_capabilities(cfg)
     log.info("runtime: %s", caps)
-    if caps["detection"] != "native":
-        log.warning("Python %s has no SSLSocket.group(); negotiated groups are INFERRED from the "
-                    "ClientHello and Strict mode is enforced post-handshake. Use Python >= 3.15 for "
-                    "authoritative detection and in-handshake enforcement.", caps["python"])
+    log.info("enforcement: path=%s level=%s (%s)", caps["enforcement_path"], caps["enforcement_level"],
+             caps["enforcement_note"])
+    if caps["enforcement_level"] != enforcement.LEVEL_IN_HANDSHAKE:
+        log.warning("Group policy is NOT enforced inside the handshake on this runtime: Strict mode closes "
+                    "non-PQC sessions only after the handshake, so a client's first application data can "
+                    "be sent under classical keys. Use Python >= 3.15 or the openssl-conf method.")
     host, port = cfg["listen"]["host"], int(cfg["listen"]["port"])
     stop = threading.Event()
     children = []
@@ -281,6 +337,9 @@ def run(cfg_path: str, workers: int | None = None, management: bool = True) -> N
                 signal.signal(signal.SIGTERM, lambda *a: stop.set())
                 wrt = Runtime(cfg_path)
                 serve(wrt, make_listener(host, port, True), stop)
+                deadline = time.time() + float(cfg["http"]["idle_timeout"])
+                while _active and time.time() < deadline:   # drain in-flight connections
+                    time.sleep(0.1)
                 os._exit(0)
             children.append(pid)
     else:
@@ -296,10 +355,14 @@ def run(cfg_path: str, workers: int | None = None, management: bool = True) -> N
         stop.set()
     signal.signal(signal.SIGTERM, _term)
     signal.signal(signal.SIGINT, _term)
+    reexec = None
     try:
         while not stop.is_set():
             stop.wait(1.0)
             rt.reload()
+            if rt.reexec_pending is not None:
+                reexec = rt.reexec_pending
+                stop.set()
     finally:
         for pid in children:
             try:
@@ -308,3 +371,13 @@ def run(cfg_path: str, workers: int | None = None, management: bool = True) -> N
                 pass
         if mgmt_srv:
             mgmt_srv.shutdown()
+    if reexec is not None:
+        deadline = time.time() + float(reexec["http"]["idle_timeout"])
+        while _active and time.time() < deadline:     # graceful drain of in-flight connections
+            time.sleep(0.1)
+        for pid in children:
+            try:
+                os.waitpid(pid, 0)
+            except ChildProcessError:
+                pass
+        _reexec(reexec, cfg_path)

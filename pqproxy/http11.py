@@ -177,7 +177,7 @@ class Backend:
     Connections are reused across client connections (not per thread), so a
     new external TLS session does not force a new internal TLS handshake."""
 
-    def __init__(self, cfg: dict, ctx: ssl.SSLContext | None, pool_size: int = 64):
+    def __init__(self, cfg: dict, ctx: ssl.SSLContext | None, pool_size: int | None = None):
         u = urlsplit(cfg["backend"]["url"])
         self.https = u.scheme == "https"
         self.host = u.hostname
@@ -188,7 +188,9 @@ class Backend:
         self.ctx = ctx
         self._idle: list = []
         self._lock = threading.Lock()
-        self.pool_size = pool_size
+        # pool_size = 0 disables pooling: every request opens (and closes) its own internal
+        # connection, which is the like-for-like comparison with direct access.
+        self.pool_size = int(cfg["backend"].get("pool_size", 64) if pool_size is None else pool_size)
 
     def _new(self):
         if self.https:
