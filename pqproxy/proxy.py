@@ -127,7 +127,9 @@ def handle_connection(rt: Runtime, raw: socket.socket, addr) -> None:
         rec.update(sni=ch.sni, offered_groups=ch.offered_groups, key_share_groups=ch.key_share_groups,
                    clienthello_bytes=ch.record_bytes, clienthello_segments_at_1460=ch.segments_at_1460,
                    obsolete_kyber_offered=ch.obsolete_kyber_offered,
-                   client_pqc_sigalgs=ch.pqc_sigalgs_offered, client_offer=classify_offer(ch))
+                   client_pqc_sigalgs=ch.pqc_sigalgs_offered, client_offer=classify_offer(ch),
+                   psk_offered=ch.psk_offered, psk_modes_offered=ch.psk_modes_offered,
+                   early_data_offered=ch.early_data_offered)
     else:
         rec.update(client_offer="unknown", clienthello_error=perr)
     try:

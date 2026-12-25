@@ -1,0 +1,658 @@
+{
+  "label": "native-3.15.3",
+  "openssl_client": "OpenSSL 3.6.5 29 Sep 2026 (Library: OpenSSL 3.6.5 29 Sep 2026)",
+  "cases": {
+    "f_tickets_degraded": {
+      "client": {
+        "established": true,
+        "reused": false,
+        "negotiated_group": null,
+        "tickets_received": 2,
+        "http_200": true,
+        "early_data": [
+          "Early data was not sent"
+        ],
+        "alert": [
+          "<<< TLS 1.3, Alert [length 0002], warning close_notify"
+        ]
+      },
+      "proxy": {
+        "group": "x25519",
+        "group_source": "native",
+        "pqc_status": "degraded",
+        "outcome": "served",
+        "reason": "permissive fallback to x25519 (TLSv1.3)",
+        "resumed": false,
+        "psk_mode": null,
+        "mode": "permissive",
+        "enforcement_level": "in-handshake",
+        "client_offer": "classical_only",
+        "psk_offered": false,
+        "psk_modes_offered": [
+          "psk_dhe_ke"
+        ],
+        "early_data_offered": false,
+        "conn": "14851-2"
+      }
+    },
+    "f_tickets_full_pqc": {
+      "client": {
+        "established": true,
+        "reused": false,
+        "negotiated_group": "X25519MLKEM768",
+        "tickets_received": 2,
+        "http_200": true,
+        "early_data": [
+          "Early data was not sent"
+        ],
+        "alert": [
+          "<<< TLS 1.3, Alert [length 0002], warning close_notify"
+        ]
+      },
+      "proxy": {
+        "group": "X25519MLKEM768",
+        "group_source": "native",
+        "pqc_status": "full_pqc",
+        "outcome": "served",
+        "reason": "negotiated X25519MLKEM768",
+        "resumed": false,
+        "psk_mode": null,
+        "mode": "permissive",
+        "enforcement_level": "in-handshake",
+        "client_offer": "pqc_keyshare_sent",
+        "psk_offered": false,
+        "psk_modes_offered": [
+          "psk_dhe_ke"
+        ],
+        "early_data_offered": false,
+        "conn": "14851-3"
+      }
+    },
+    "d_resume_same_ctx_classical": {
+      "client": {
+        "established": true,
+        "reused": true,
+        "negotiated_group": null,
+        "tickets_received": 1,
+        "http_200": true,
+        "early_data": [
+          "Early data was not sent"
+        ],
+        "alert": [
+          "<<< TLS 1.3, Alert [length 0002], warning close_notify"
+        ]
+      },
+      "proxy": {
+        "group": "x25519",
+        "group_source": "native",
+        "pqc_status": "degraded",
+        "outcome": "served",
+        "reason": "permissive fallback to x25519 (TLSv1.3)",
+        "resumed": true,
+        "psk_mode": "psk_dhe_ke",
+        "mode": "permissive",
+        "enforcement_level": "in-handshake",
+        "client_offer": "classical_only",
+        "psk_offered": true,
+        "psk_modes_offered": [
+          "psk_dhe_ke"
+        ],
+        "early_data_offered": false,
+        "conn": "14851-4"
+      }
+    },
+    "b1_pq_ticket_classical_client_permissive": {
+      "client": {
+        "established": true,
+        "reused": true,
+        "negotiated_group": null,
+        "tickets_received": 1,
+        "http_200": true,
+        "early_data": [
+          "Early data was not sent"
+        ],
+        "alert": [
+          "<<< TLS 1.3, Alert [length 0002], warning close_notify"
+        ]
+      },
+      "proxy": {
+        "group": "x25519",
+        "group_source": "native",
+        "pqc_status": "degraded",
+        "outcome": "served",
+        "reason": "permissive fallback to x25519 (TLSv1.3)",
+        "resumed": true,
+        "psk_mode": "psk_dhe_ke",
+        "mode": "permissive",
+        "enforcement_level": "in-handshake",
+        "client_offer": "classical_only",
+        "psk_offered": true,
+        "psk_modes_offered": [
+          "psk_dhe_ke"
+        ],
+        "early_data_offered": false,
+        "conn": "14851-5"
+      }
+    },
+    "d_resume_same_ctx_pqc": {
+      "client": {
+        "established": true,
+        "reused": true,
+        "negotiated_group": "X25519MLKEM768",
+        "tickets_received": 1,
+        "http_200": true,
+        "early_data": [
+          "Early data was not sent"
+        ],
+        "alert": [
+          "<<< TLS 1.3, Alert [length 0002], warning close_notify"
+        ]
+      },
+      "proxy": {
+        "group": "X25519MLKEM768",
+        "group_source": "native",
+        "pqc_status": "full_pqc",
+        "outcome": "served",
+        "reason": "negotiated X25519MLKEM768",
+        "resumed": true,
+        "psk_mode": "psk_dhe_ke",
+        "mode": "permissive",
+        "enforcement_level": "in-handshake",
+        "client_offer": "pqc_keyshare_sent",
+        "psk_offered": true,
+        "psk_modes_offered": [
+          "psk_dhe_ke"
+        ],
+        "early_data_offered": false,
+        "conn": "14851-6"
+      }
+    },
+    "g_early_data": {
+      "client": {
+        "established": true,
+        "reused": true,
+        "negotiated_group": "X25519MLKEM768",
+        "tickets_received": 1,
+        "http_200": true,
+        "early_data": [
+          "Early data was not sent"
+        ],
+        "alert": [
+          "<<< TLS 1.3, Alert [length 0002], warning close_notify"
+        ]
+      },
+      "proxy": {
+        "group": "X25519MLKEM768",
+        "group_source": "native",
+        "pqc_status": "full_pqc",
+        "outcome": "served",
+        "reason": "negotiated X25519MLKEM768",
+        "resumed": true,
+        "psk_mode": "psk_dhe_ke",
+        "mode": "permissive",
+        "enforcement_level": "in-handshake",
+        "client_offer": "pqc_keyshare_sent",
+        "psk_offered": true,
+        "psk_modes_offered": [
+          "psk_dhe_ke"
+        ],
+        "early_data_offered": false,
+        "conn": "14851-8"
+      }
+    },
+    "e_psk_ke_only_permissive": {
+      "client": {
+        "first": {
+          "established": true,
+          "resumed": false,
+          "http_200": true
+        },
+        "tickets_in_session": 2,
+        "resume": {
+          "established": true,
+          "resumed": false,
+          "http_200": true
+        }
+      },
+      "proxy": {
+        "group": "x25519",
+        "group_source": "native",
+        "pqc_status": "degraded",
+        "outcome": "served",
+        "reason": "permissive fallback to x25519 (TLSv1.3)",
+        "resumed": false,
+        "psk_mode": null,
+        "mode": "permissive",
+        "enforcement_level": "in-handshake",
+        "client_offer": "classical_only",
+        "psk_offered": true,
+        "psk_modes_offered": [
+          "psk_ke"
+        ],
+        "early_data_offered": false,
+        "conn": "14851-10"
+      }
+    },
+    "e_psk_ke_only_no_keyshare_permissive": {
+      "client": {
+        "first": {
+          "established": true,
+          "resumed": false,
+          "http_200": true
+        },
+        "tickets_in_session": 2,
+        "resume": {
+          "established": true,
+          "resumed": false,
+          "http_200": true
+        }
+      },
+      "proxy": {
+        "group": "x25519",
+        "group_source": "native",
+        "pqc_status": "degraded",
+        "outcome": "served",
+        "reason": "permissive fallback to x25519 (TLSv1.3)",
+        "resumed": false,
+        "psk_mode": null,
+        "mode": "permissive",
+        "enforcement_level": "in-handshake",
+        "client_offer": "classical_only",
+        "psk_offered": true,
+        "psk_modes_offered": [
+          "psk_ke"
+        ],
+        "early_data_offered": false,
+        "conn": "14851-12"
+      }
+    },
+    "c1_resume_across_hot_reload_same_policy": {
+      "revision_before": 1,
+      "revision_after": 2,
+      "client": {
+        "established": true,
+        "reused": false,
+        "negotiated_group": "X25519MLKEM768",
+        "tickets_received": 2,
+        "http_200": true,
+        "early_data": [
+          "Early data was not sent"
+        ],
+        "alert": [
+          "<<< TLS 1.3, Alert [length 0002], warning close_notify"
+        ]
+      },
+      "proxy": {
+        "group": "X25519MLKEM768",
+        "group_source": "native",
+        "pqc_status": "full_pqc",
+        "outcome": "served",
+        "reason": "negotiated X25519MLKEM768",
+        "resumed": false,
+        "psk_mode": null,
+        "mode": "permissive",
+        "enforcement_level": "in-handshake",
+        "client_offer": "pqc_keyshare_sent",
+        "psk_offered": true,
+        "psk_modes_offered": [
+          "psk_dhe_ke"
+        ],
+        "early_data_offered": false,
+        "conn": "14851-14"
+      }
+    },
+    "a_switch_reached_strict": true,
+    "a_degraded_ticket_after_switch_classical_client": {
+      "client": {
+        "established": false,
+        "reused": false,
+        "negotiated_group": null,
+        "tickets_received": 0,
+        "http_200": false,
+        "early_data": [
+          "Early data was not sent"
+        ],
+        "alert": [
+          "<<< TLS 1.3, Alert [length 0002], fatal handshake_failure"
+        ]
+      },
+      "proxy": {
+        "group": null,
+        "group_source": null,
+        "pqc_status": "rejected",
+        "outcome": "closed_in_handshake",
+        "reason": "strict mode: client offers no ML-KEM group",
+        "resumed": null,
+        "psk_mode": null,
+        "mode": "strict",
+        "enforcement_level": "in-handshake",
+        "client_offer": "classical_only",
+        "psk_offered": true,
+        "psk_modes_offered": [
+          "psk_dhe_ke"
+        ],
+        "early_data_offered": false,
+        "conn": "14851-17"
+      }
+    },
+    "a_degraded_ticket_after_switch_pqc_client": {
+      "client": {
+        "established": true,
+        "reused": false,
+        "negotiated_group": "X25519MLKEM768",
+        "tickets_received": 2,
+        "http_200": true,
+        "early_data": [
+          "Early data was not sent"
+        ],
+        "alert": [
+          "<<< TLS 1.3, Alert [length 0002], warning close_notify"
+        ]
+      },
+      "proxy": {
+        "group": "X25519MLKEM768",
+        "group_source": "native",
+        "pqc_status": "full_pqc",
+        "outcome": "served",
+        "reason": "negotiated X25519MLKEM768",
+        "resumed": false,
+        "psk_mode": null,
+        "mode": "strict",
+        "enforcement_level": "in-handshake",
+        "client_offer": "pqc_keyshare_sent",
+        "psk_offered": true,
+        "psk_modes_offered": [
+          "psk_dhe_ke"
+        ],
+        "early_data_offered": false,
+        "conn": "14851-18"
+      }
+    },
+    "a_pq_ticket_after_switch_pqc_client": {
+      "client": {
+        "established": true,
+        "reused": false,
+        "negotiated_group": "X25519MLKEM768",
+        "tickets_received": 2,
+        "http_200": true,
+        "early_data": [
+          "Early data was not sent"
+        ],
+        "alert": [
+          "<<< TLS 1.3, Alert [length 0002], warning close_notify"
+        ]
+      },
+      "proxy": {
+        "group": "X25519MLKEM768",
+        "group_source": "native",
+        "pqc_status": "full_pqc",
+        "outcome": "served",
+        "reason": "negotiated X25519MLKEM768",
+        "resumed": false,
+        "psk_mode": null,
+        "mode": "strict",
+        "enforcement_level": "in-handshake",
+        "client_offer": "pqc_keyshare_sent",
+        "psk_offered": true,
+        "psk_modes_offered": [
+          "psk_dhe_ke"
+        ],
+        "early_data_offered": false,
+        "conn": "14851-19"
+      }
+    },
+    "b2_pq_ticket_classical_client_strict": {
+      "client": {
+        "established": false,
+        "reused": false,
+        "negotiated_group": null,
+        "tickets_received": 0,
+        "http_200": false,
+        "early_data": [
+          "Early data was not sent"
+        ],
+        "alert": [
+          "<<< TLS 1.3, Alert [length 0002], fatal handshake_failure"
+        ]
+      },
+      "proxy": {
+        "group": null,
+        "group_source": null,
+        "pqc_status": "rejected",
+        "outcome": "closed_in_handshake",
+        "reason": "strict mode: client offers no ML-KEM group",
+        "resumed": null,
+        "psk_mode": null,
+        "mode": "strict",
+        "enforcement_level": "in-handshake",
+        "client_offer": "classical_only",
+        "psk_offered": true,
+        "psk_modes_offered": [
+          "psk_dhe_ke"
+        ],
+        "early_data_offered": false,
+        "conn": "14866-3"
+      }
+    },
+    "d_resume_strict_pqc": {
+      "client": {
+        "established": true,
+        "reused": true,
+        "negotiated_group": "X25519MLKEM768",
+        "tickets_received": 1,
+        "http_200": true,
+        "early_data": [
+          "Early data was not sent"
+        ],
+        "alert": [
+          "<<< TLS 1.3, Alert [length 0002], warning close_notify"
+        ]
+      },
+      "proxy": {
+        "group": "X25519MLKEM768",
+        "group_source": "native",
+        "pqc_status": "full_pqc",
+        "outcome": "served",
+        "reason": "negotiated X25519MLKEM768",
+        "resumed": true,
+        "psk_mode": "psk_dhe_ke",
+        "mode": "strict",
+        "enforcement_level": "in-handshake",
+        "client_offer": "pqc_keyshare_sent",
+        "psk_offered": true,
+        "psk_modes_offered": [
+          "psk_dhe_ke"
+        ],
+        "early_data_offered": false,
+        "conn": "14866-4"
+      }
+    },
+    "e_psk_ke_only_strict": {
+      "client": {
+        "first": {
+          "established": true,
+          "resumed": false,
+          "http_200": true
+        },
+        "tickets_in_session": 2,
+        "resume": {
+          "established": true,
+          "resumed": false,
+          "http_200": true
+        }
+      },
+      "proxy": {
+        "group": "X25519MLKEM768",
+        "group_source": "native",
+        "pqc_status": "full_pqc",
+        "outcome": "served",
+        "reason": "negotiated X25519MLKEM768",
+        "resumed": false,
+        "psk_mode": null,
+        "mode": "strict",
+        "enforcement_level": "in-handshake",
+        "client_offer": "pqc_keyshare_sent",
+        "psk_offered": true,
+        "psk_modes_offered": [
+          "psk_ke"
+        ],
+        "early_data_offered": false,
+        "conn": "14866-6"
+      }
+    },
+    "e_psk_ke_only_no_keyshare_strict": {
+      "client": {
+        "first": {
+          "established": true,
+          "resumed": false,
+          "http_200": true
+        },
+        "tickets_in_session": 2,
+        "resume": {
+          "established": true,
+          "resumed": false,
+          "http_200": true
+        }
+      },
+      "proxy": {
+        "group": "X25519MLKEM768",
+        "group_source": "native",
+        "pqc_status": "full_pqc",
+        "outcome": "served",
+        "reason": "negotiated X25519MLKEM768",
+        "resumed": false,
+        "psk_mode": null,
+        "mode": "strict",
+        "enforcement_level": "in-handshake",
+        "client_offer": "pqc_supported_no_keyshare",
+        "psk_offered": true,
+        "psk_modes_offered": [
+          "psk_ke"
+        ],
+        "early_data_offered": false,
+        "conn": "14866-8"
+      }
+    },
+    "e_psk_ke_only_classical_resume_strict": {
+      "client": {
+        "first": {
+          "established": true,
+          "resumed": false,
+          "http_200": true
+        },
+        "tickets_in_session": 2,
+        "resume": {
+          "established": false,
+          "error": "TLSRemoteAlert: handshake_failure"
+        }
+      },
+      "proxy": {
+        "group": null,
+        "group_source": null,
+        "pqc_status": "rejected",
+        "outcome": "closed_in_handshake",
+        "reason": "strict mode: client offers no ML-KEM group",
+        "resumed": null,
+        "psk_mode": null,
+        "mode": "strict",
+        "enforcement_level": "in-handshake",
+        "client_offer": "classical_only",
+        "psk_offered": true,
+        "psk_modes_offered": [
+          "psk_ke"
+        ],
+        "early_data_offered": false,
+        "conn": "14866-10"
+      }
+    },
+    "c2_resume_across_4_workers": {
+      "attempts": 40,
+      "resumed": 40,
+      "platform": "darwin",
+      "distinct_serving_pids": 1
+    }
+  },
+  "proxy_runtime": "3.15.3 | OpenSSL 3.5.10 1 Dec 2026",
+  "cost": {
+    "ecdsa-p256": {
+      "full": {
+        "latency_ms": {
+          "n": 300,
+          "mean": 0.4084472288377583,
+          "sd": 0.025764518500261135,
+          "median": 0.4060210194438696,
+          "p95": 0.4545419942587614,
+          "p99": 0.4960419610142708,
+          "min": 0.3642499214038253,
+          "max": 0.5282919155433774
+        },
+        "proxy_cpu_ms_per_handshake": 0.32534596,
+        "client_bytes_median": 1537,
+        "server_flight_bytes_median": 1924,
+        "resumed_fraction": 0.0,
+        "groups": [
+          "X25519MLKEM768"
+        ]
+      },
+      "resumed": {
+        "latency_ms": {
+          "n": 300,
+          "mean": 0.32666819558168453,
+          "sd": 0.07102951201947061,
+          "median": 0.29477052157744765,
+          "p95": 0.47558394726365805,
+          "p99": 0.5853750044479966,
+          "min": 0.2750839339569211,
+          "max": 0.6451659137383103
+        },
+        "proxy_cpu_ms_per_handshake": 0.3343207333333333,
+        "client_bytes_median": 1808,
+        "server_flight_bytes_median": 1329,
+        "resumed_fraction": 1.0,
+        "groups": [
+          "X25519MLKEM768"
+        ]
+      }
+    },
+    "mldsa44": {
+      "full": {
+        "latency_ms": {
+          "n": 300,
+          "mean": 0.6328538863454014,
+          "sd": 0.17432488667621143,
+          "median": 0.578228966332972,
+          "p95": 0.9866249747574329,
+          "p99": 1.2047499185428023,
+          "min": 0.4510830622166395,
+          "max": 1.5551670221611857
+        },
+        "proxy_cpu_ms_per_handshake": 0.5495569466666665,
+        "client_bytes_median": 1537,
+        "server_flight_bytes_median": 7866,
+        "resumed_fraction": 0.0,
+        "groups": [
+          "X25519MLKEM768"
+        ]
+      },
+      "resumed": {
+        "latency_ms": {
+          "n": 300,
+          "mean": 0.3223312417200456,
+          "sd": 0.06829573298112174,
+          "median": 0.29189547058194876,
+          "p95": 0.4884169902652502,
+          "p99": 0.5723750218749046,
+          "min": 0.2739580813795328,
+          "max": 0.6224580574780703
+        },
+        "proxy_cpu_ms_per_handshake": 0.3312410133333332,
+        "client_bytes_median": 1808,
+        "server_flight_bytes_median": 1329,
+        "resumed_fraction": 1.0,
+        "groups": [
+          "X25519MLKEM768"
+        ]
+      }
+    }
+  }
+}

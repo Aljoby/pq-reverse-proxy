@@ -13,8 +13,9 @@ dependencies = []                      # standard library only on the data path
 
 [project.optional-dependencies]
 bench = ["psutil>=5.9", "liboqs-python>=0.16"]
-test = ["pytest>=8", "psutil>=5.9"]
+test = ["pytest>=8", "psutil>=5.9", "tlslite-ng>=0.8.2", "kyber-py>=1.0"]   # tlslite-ng: psk_ke-only client
 figures = ["matplotlib>=3.8", "numpy>=1.26"]
+stats = ["numpy>=1.26", "scipy>=1.11"]
 
 [project.scripts]
 pqproxy = "pqproxy.cli:main"

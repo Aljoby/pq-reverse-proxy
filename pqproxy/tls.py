@@ -26,7 +26,7 @@ from dataclasses import dataclass
 
 from . import enforcement
 from .enforcement import NATIVE_GROUPS, OPENSSL_HAS_MLKEM, SSL_OP_ALLOW_NO_DHE_KEX
-from .tlsinfo import ClientHelloInfo, is_pqc_group, group_category
+from .tlsinfo import GROUPS, NAME_TO_CODE, ClientHelloInfo, is_pqc_group, group_category
 
 # OpenSSL 3.5 built-in server default (used only for inference when the
 # Python runtime cannot set groups explicitly).
@@ -159,7 +159,9 @@ def infer_group(ch: ClientHelloInfo, tuples: list[list[str]]) -> str | None:
         if not common:
             continue
         with_share = [g for g in common if g.lower() in shares]
-        return (with_share or common)[0]
+        g = (with_share or common)[0]
+        code = NAME_TO_CODE.get(g.lower())
+        return GROUPS[code][0] if code is not None else g      # canonical OpenSSL spelling
     return None
 
 

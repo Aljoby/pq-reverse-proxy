@@ -67,8 +67,12 @@ EXT_SERVER_NAME = 0
 EXT_SUPPORTED_GROUPS = 10
 EXT_SIGNATURE_ALGORITHMS = 13
 EXT_ALPN = 16
+EXT_EARLY_DATA = 42
 EXT_SUPPORTED_VERSIONS = 43
+EXT_PSK_KEX_MODES = 45
+EXT_PRE_SHARED_KEY = 41
 EXT_KEY_SHARE = 51
+PSK_MODES = {0: "psk_ke", 1: "psk_dhe_ke"}
 
 MAX_CLIENTHELLO = 64 * 1024  # generous bound; real hybrid hellos are ~1.5-2 KB
 TYPICAL_MSS = 1460
@@ -116,6 +120,9 @@ class ClientHelloInfo:
     key_share_groups: list = field(default_factory=list)
     key_share_bytes: int = 0
     sigalgs: list = field(default_factory=list)
+    psk_modes_offered: list = field(default_factory=list)   # psk_key_exchange_modes (RFC 8446 4.2.9)
+    psk_offered: bool = False                               # pre_shared_key extension present (resumption)
+    early_data_offered: bool = False                        # early_data extension (0-RTT attempt)
 
     @property
     def offers_tls13(self) -> bool:
@@ -265,6 +272,15 @@ def parse_client_hello(raw: bytes) -> ClientHelloInfo | None:
                     name = lst.vec(2)
                     if ntype == 0:
                         info.sni = name.rest().decode("ascii", "replace")
+            elif etype == EXT_PSK_KEX_MODES:
+                lst = body.vec(1)
+                while not lst.done():
+                    m = lst.u8()
+                    info.psk_modes_offered.append(PSK_MODES.get(m, f"0x{m:02x}"))
+            elif etype == EXT_PRE_SHARED_KEY:
+                info.psk_offered = True
+            elif etype == EXT_EARLY_DATA:
+                info.early_data_offered = True
             elif etype == EXT_ALPN:
                 lst = body.vec(2)
                 while not lst.done():
