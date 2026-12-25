@@ -139,8 +139,15 @@ def make_handler(st: MgmtState):
                 enforcement.check_allowed(resolved, enforcement.effective(resolved))
             cfgmod.save_atomic(st.rt.cfg_path, validated)
             st.rt.reload(force=True)
+            try:
+                old_resolved = cfgmod.resolve(cfgmod.validate(copy.deepcopy(old)), st.rt.base_dir)
+                old_mode, old_fp = old_resolved["enforcement"]["mode"], enforcement.policy_fingerprint(old_resolved)
+            except Exception:                    # an unreadable previous file must not block the audit
+                old_mode = old_fp = None
             st.audit.write({"event": event, "ip": self.client_address[0], "old_revision": old.get("revision"),
-                            "new_revision": validated["revision"], "detail": detail})
+                            "new_revision": validated["revision"], "detail": detail,
+                            "old_mode": old_mode, "new_mode": resolved["enforcement"]["mode"],
+                            "old_policy": old_fp, "new_policy": enforcement.policy_fingerprint(resolved)})
             return validated
 
         # ---------- routes ----------

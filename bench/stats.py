@@ -133,9 +133,10 @@ def holm(ps):
     return adj
 
 
-def load(tag):
+def load(tag, exclude=frozenset()):
     d = ROOT / "results" / "r2" / "campaign" / tag
     runs = [json.loads(p.read_text()) for p in sorted(d.glob("run_*.json"))]
+    runs = [r for r in runs if r["run"] not in exclude]
     vals: dict = {}
     for run in runs:
         for label, rec in run["results"].items():
@@ -176,9 +177,11 @@ def compare(vals, a, b, metric, margin, rng):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tag", default="main")
+    ap.add_argument("--exclude", default="", help="comma-separated run indices excluded (pre-declared, see PLAN.md)")
     a = ap.parse_args()
     rng = np.random.default_rng(SEED)
-    d, runs, vals = load(a.tag)
+    excl = {int(x) for x in a.exclude.split(",") if x}
+    d, runs, vals = load(a.tag, excl)
     desc = {}
     for label in vals:
         desc[label] = {}
@@ -194,7 +197,7 @@ def main():
         for r, p in zip(fam, holm([r[key] for r in fam])):
             r[key + "_holm"] = p
     sens = [compare(vals, A, Bl, m, None, rng) | {"name": n} for n, A, Bl in SENSITIVITY for m in PRIMARY]
-    out = {"tag": a.tag, "runs": len(runs), "seed": SEED, "bootstrap_resamples": B,
+    out = {"tag": a.tag, "runs": len(runs), "excluded_runs": sorted(excl), "seed": SEED, "bootstrap_resamples": B,
            "descriptive": desc, "family": fam, "sensitivity": sens,
            "machine_state": [{"run": r["run"], "loadavg_before": r["state_before"]["loadavg"],
                               "thermal": r["state_before"]["thermal"], "seconds": r["seconds"]} for r in runs]}

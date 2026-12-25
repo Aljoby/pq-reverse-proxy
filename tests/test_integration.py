@@ -189,6 +189,8 @@ def test_management_auth_hot_reload_and_cert_validation(backend):
         assert _api("/api/status", token="bad")[0] == 429
         audit = [json.loads(l) for l in (LAB / "logs" / "audit.jsonl").read_text().splitlines()]
         assert any(a["event"] == "mode_changed" for a in audit)
+        mc = [a for a in audit if a["event"] == "mode_changed"][-1]
+        assert mc["old_mode"] != mc["new_mode"] and mc["old_policy"] != mc["new_policy"]   # R2: policy in audit
     finally:
         stop(p)
 
