@@ -21,7 +21,8 @@ http {
         ~*mlkem  full_pqc;
         default  degraded;
     }
-    upstream legacy { server 127.0.0.1:{BACKEND_PORT}; keepalive 64; }
+    keepalive_requests 1000000;                       # = pqproxy http.max_requests_per_connection
+    upstream legacy { server 127.0.0.1:{BACKEND_PORT}; keepalive 64; keepalive_requests 1000000; }
     server {
         listen 127.0.0.1:{PORT} ssl;
         ssl_certificate     "{CERT}";
