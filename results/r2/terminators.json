@@ -1,0 +1,761 @@
+{
+  "experiment": "E3 terminators",
+  "results": [
+    {
+      "system": "nginx",
+      "version": [
+        "nginx version: nginx/1.31.11",
+        "built with OpenSSL 4.1.1 1 Dec 2026",
+        "configure arguments: --prefix=/opt/homebrew/Cellar/nginx/1.31.11 --sbin-path=/opt/homebrew/Cellar/nginx/1.31.11/bin/nginx --with-cc-opt='-I/opt/homebrew/opt/pcre2/include -I/opt/homebrew/opt/openssl@4/include' --with-ld-opt='-L/opt/homebrew/opt/pcre2/lib -L/opt/homebrew/opt/openssl@4/lib' --conf-path=/opt/homebrew/etc/nginx/nginx.conf --pid-path=/opt/homebrew/var/run/nginx.pid --lock-path=/opt/homebrew/var/run/nginx.lock --http-client-body-temp-path=/opt/homebrew/var/run/nginx/client_body_temp --http-proxy-temp-path=/opt/homebrew/var/run/nginx/proxy_temp --http-fastcgi-temp-path=/opt/homebrew/var/run/nginx/fastcgi_temp --http-uwsgi-temp-path=/opt/homebrew/var/run/nginx/uwsgi_temp --http-scgi-temp-path=/opt/homebrew/var/run/nginx/scgi_temp --http-log-path=/opt/homebrew/var/log/nginx/access.log --error-log-path=/opt/homebrew/var/log/nginx/error.log --with-compat --with-debug --with-http_addition_module --with-http_auth_request_module --with-http_dav_module --with-http_degradation_module --with-http_flv_module --with-http_gunzip_module --with-http_gzip_static_module --with-http_mp4_module --with-http_random_index_module --with-http_realip_module --with-http_secure_link_module --with-http_slice_module --with-http_ssl_module --with-http_stub_status_module --with-http_sub_module --with-http_v2_module --with-http_v3_module --with-ipv6 --with-mail --with-mail_ssl_module --with-pcre --with-pcre-jit --with-stream --with-stream_realip_module --with-stream_ssl_module --with-stream_ssl_preread_module"
+      ],
+      "groups_config": {
+        "permissive": "X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 / X25519:prime256v1:secp384r1",
+        "strict": "X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024"
+      },
+      "permissive": {
+        "matrix": {
+          "pqc_browser": {
+            "result": "served",
+            "client_group": "X25519MLKEM768",
+            "version": "TLSv1.3",
+            "backend_X-PQC-Group": "X25519MLKEM768",
+            "backend_X-PQC-Status": "full_pqc",
+            "backend_X-PQC-TLS-Version": null
+          },
+          "pqc_no_keyshare": {
+            "result": "served",
+            "client_group": "X25519MLKEM768",
+            "version": "TLSv1.3",
+            "backend_X-PQC-Group": "X25519MLKEM768",
+            "backend_X-PQC-Status": "full_pqc",
+            "backend_X-PQC-TLS-Version": null
+          },
+          "classical_tls13": {
+            "result": "served",
+            "client_group": "x25519",
+            "version": "TLSv1.3",
+            "backend_X-PQC-Group": "X25519",
+            "backend_X-PQC-Status": "degraded",
+            "backend_X-PQC-TLS-Version": null
+          },
+          "classical_tls12": {
+            "result": "served",
+            "client_group": "x25519",
+            "version": "TLSv1.2",
+            "backend_X-PQC-Group": "X25519",
+            "backend_X-PQC-Status": "degraded",
+            "backend_X-PQC-TLS-Version": null
+          },
+          "mlkem_pure": {
+            "result": "refused",
+            "error": "[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1148)"
+          }
+        },
+        "observability_new_log_lines": {
+          "access.log": [
+            "{\"group\":\"X25519MLKEM768\",\"offered\":\"X25519MLKEM768:X25519:prime256v1\",\"reused\":\".\",\"proto\":\"TLSv1.3\",\"sigalg\":\"ecdsa_secp256r1_sha256\",\"status\":\"200\"}",
+            "{\"group\":\"X25519\",\"offered\":\"X25519:prime256v1\",\"reused\":\".\",\"proto\":\"TLSv1.3\",\"sigalg\":\"ecdsa_secp256r1_sha256\",\"status\":\"200\"}"
+          ],
+          "error.log": [],
+          "stdout.log": []
+        },
+        "downgrade": {
+          "client_offered": [
+            "X25519MLKEM768",
+            "x25519",
+            "secp256r1"
+          ],
+          "after_rewrite": [
+            "x25519",
+            "secp256r1"
+          ],
+          "client_result": "aborted: SSLError: [SSL: RECORD_LAYER_FAILURE] record layer failure (_ssl.c:1148)"
+        },
+        "tickets_full_pqc_handshake": 2,
+        "resume_pq_ticket_pqc_client": {
+          "established": true,
+          "reused": true,
+          "negotiated_group": "X25519MLKEM768",
+          "tickets_received": 1,
+          "http_200": true,
+          "early_data": [
+            "Early data was not sent"
+          ],
+          "alert": [
+            "<<< TLS 1.3, Alert [length 0002], warning close_notify"
+          ]
+        },
+        "resume_pq_ticket_classical_client": {
+          "established": true,
+          "reused": true,
+          "negotiated_group": null,
+          "tickets_received": 1,
+          "http_200": true,
+          "early_data": [
+            "Early data was not sent"
+          ],
+          "alert": [
+            "<<< TLS 1.3, Alert [length 0002], warning close_notify"
+          ]
+        },
+        "psk_ke_only": {
+          "established": true,
+          "resumed": false,
+          "http_200": true
+        },
+        "early_data": [
+          "Early data was not sent"
+        ],
+        "switch_to_strict": {
+          "mechanism": "nginx -s reload (configuration file rewrite + graceful reload)",
+          "seconds": 2.02,
+          "error": null
+        },
+        "after_switch_degraded_ticket_classical_client": {
+          "established": false,
+          "reused": false,
+          "negotiated_group": null,
+          "tickets_received": 0,
+          "http_200": false,
+          "early_data": [
+            "Early data was not sent"
+          ],
+          "alert": [
+            "<<< TLS 1.3, Alert [length 0002], fatal handshake_failure"
+          ]
+        },
+        "after_switch_degraded_ticket_pqc_client": {
+          "established": true,
+          "reused": false,
+          "negotiated_group": "X25519MLKEM768",
+          "tickets_received": 2,
+          "http_200": true,
+          "early_data": [
+            "Early data was not sent"
+          ],
+          "alert": [
+            "<<< TLS 1.3, Alert [length 0002], warning close_notify"
+          ]
+        },
+        "after_switch_matrix": {
+          "pqc_browser": {
+            "result": "served",
+            "client_group": "X25519MLKEM768",
+            "version": "TLSv1.3",
+            "backend_X-PQC-Group": "X25519MLKEM768",
+            "backend_X-PQC-Status": "full_pqc",
+            "backend_X-PQC-TLS-Version": null
+          },
+          "classical_tls13": {
+            "result": "refused",
+            "error": "[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1148)"
+          }
+        }
+      },
+      "strict": {
+        "matrix": {
+          "pqc_browser": {
+            "result": "served",
+            "client_group": "X25519MLKEM768",
+            "version": "TLSv1.3",
+            "backend_X-PQC-Group": "X25519MLKEM768",
+            "backend_X-PQC-Status": "full_pqc",
+            "backend_X-PQC-TLS-Version": null
+          },
+          "pqc_no_keyshare": {
+            "result": "served",
+            "client_group": "X25519MLKEM768",
+            "version": "TLSv1.3",
+            "backend_X-PQC-Group": "X25519MLKEM768",
+            "backend_X-PQC-Status": "full_pqc",
+            "backend_X-PQC-TLS-Version": null
+          },
+          "classical_tls13": {
+            "result": "refused",
+            "error": "[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1148)"
+          },
+          "classical_tls12": {
+            "result": "refused",
+            "error": "[SSL: TLSV1_ALERT_PROTOCOL_VERSION] tlsv1 alert protocol version (_ssl.c:1148)"
+          },
+          "mlkem_pure": {
+            "result": "refused",
+            "error": "[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1148)"
+          }
+        },
+        "observability_new_log_lines": {
+          "access.log": [
+            "{\"group\":\"X25519MLKEM768\",\"offered\":\"X25519MLKEM768:X25519:prime256v1\",\"reused\":\".\",\"proto\":\"TLSv1.3\",\"sigalg\":\"ecdsa_secp256r1_sha256\",\"status\":\"200\"}"
+          ],
+          "error.log": [
+            "2026/12/26 02:28:22 [info] 31774#0: *9 SSL_do_handshake() failed (SSL: error:0A000065:SSL routines::no suitable key share) while SSL handshaking, client: 127.0.0.1, server: 127.0.0.1:9601"
+          ],
+          "stdout.log": []
+        },
+        "downgrade": {
+          "client_offered": [
+            "X25519MLKEM768",
+            "x25519",
+            "secp256r1"
+          ],
+          "after_rewrite": [
+            "x25519",
+            "secp256r1"
+          ],
+          "client_result": "aborted: SSLError: [SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1148)"
+        },
+        "tickets_full_pqc_handshake": 2,
+        "resume_pq_ticket_pqc_client": {
+          "established": true,
+          "reused": true,
+          "negotiated_group": "X25519MLKEM768",
+          "tickets_received": 1,
+          "http_200": true,
+          "early_data": [
+            "Early data was not sent"
+          ],
+          "alert": [
+            "<<< TLS 1.3, Alert [length 0002], warning close_notify"
+          ]
+        },
+        "resume_pq_ticket_classical_client": {
+          "established": false,
+          "reused": false,
+          "negotiated_group": null,
+          "tickets_received": 0,
+          "http_200": false,
+          "early_data": [
+            "Early data was not sent"
+          ],
+          "alert": [
+            "<<< TLS 1.3, Alert [length 0002], fatal handshake_failure"
+          ]
+        },
+        "psk_ke_only": {
+          "established": true,
+          "resumed": false,
+          "http_200": true
+        },
+        "early_data": [
+          "Early data was not sent"
+        ]
+      },
+      "mldsa44_certificate": {
+        "served": true,
+        "server_sigalg": "mldsa44"
+      },
+      "strict_refusal_logging": {
+        "default (error)": [],
+        "info": [
+          "2026/12/26 02:28:26 [info] 31787#0: *2 SSL_do_handshake() failed (SSL: error:0A000065:SSL routines::no suitable key share) while SSL handshaking, client: 127.0.0.1, server: 127.0.0.1:9601"
+        ]
+      }
+    },
+    {
+      "system": "haproxy",
+      "version": [
+        "HAProxy version 3.5.2-796b07c 2026/12/23 - https://haproxy.org/",
+        "Running on: Darwin 24.6.0 Darwin Kernel Version 24.6.0: Mon Jul 14 11:30:40 PDT 2025; root:xnu-11417.140.69~1/RELEASE_ARM64_T6041 arm64",
+        "  OPTIONS = USE_OPENSSL=1 USE_ZLIB=1 USE_QUIC=1 USE_PROMEX=1 USE_PCRE2=1 USE_PCRE2_JIT=1",
+        "Feature list : -51DEGREES -ACCEPT4 +ACME -BACKTRACE -CLOSEFROM +CPU_AFFINITY -CRYPT_H -DEVICEATLAS -DL -ECH -ENGINE -EPOLL -EVPORTS +FCGI +GETADDRINFO +H2 +KQUEUE -KTLS -LIBATOMIC +LIBCRYPT -LINUX_CAP -LINUX_SPLICE -LINUX_TPROXY -LUA -MATH -MEMORY_PROFILING -MINIDEBUG -NETFILTER -NS -OBSOLETE_LINKER +OPENSSL -OPENSSL_AWSLC -OPENSSL_WOLFSSL -PCRE +PCRE2 +PCRE2_JIT -PCRE_JIT +POLL -PRCTL -PROCCTL +PROMEX -PTHREAD_EMULATION +QUIC -QUIC_OPENSSL_COMPAT -RT -SHM_OPEN -SLZ +SPOE +SSL -STATIC_PCRE -STATIC_PCRE2 -TFO +THREAD -THREAD_DUMP +TPROXY +TRACE -WURFL +ZLIB"
+      ],
+      "groups_config": {
+        "permissive": "X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024/X25519:prime256v1:secp384r1",
+        "strict": "X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024"
+      },
+      "permissive": {
+        "matrix": {
+          "pqc_browser": {
+            "result": "served",
+            "client_group": "X25519MLKEM768",
+            "version": "TLSv1.3",
+            "backend_X-PQC-Group": "X25519MLKEM768",
+            "backend_X-PQC-Status": "full_pqc",
+            "backend_X-PQC-TLS-Version": null
+          },
+          "pqc_no_keyshare": {
+            "result": "served",
+            "client_group": "X25519MLKEM768",
+            "version": "TLSv1.3",
+            "backend_X-PQC-Group": "X25519MLKEM768",
+            "backend_X-PQC-Status": "full_pqc",
+            "backend_X-PQC-TLS-Version": null
+          },
+          "classical_tls13": {
+            "result": "served",
+            "client_group": "x25519",
+            "version": "TLSv1.3",
+            "backend_X-PQC-Group": "x25519",
+            "backend_X-PQC-Status": "degraded",
+            "backend_X-PQC-TLS-Version": null
+          },
+          "classical_tls12": {
+            "result": "served",
+            "client_group": "x25519",
+            "version": "TLSv1.2",
+            "backend_X-PQC-Group": "x25519",
+            "backend_X-PQC-Status": "degraded",
+            "backend_X-PQC-TLS-Version": null
+          },
+          "mlkem_pure": {
+            "result": "refused",
+            "error": "[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1148)"
+          }
+        },
+        "observability_new_log_lines": {
+          "stdout.log": [
+            "{\"group\":\"X25519MLKEM768\",\"offered\":\"11EC001D0017\",\"reused\":\"0\",\"proto\":\"TLSv1.3\",\"status\":\"200\"}",
+            "{\"group\":\"x25519\",\"offered\":\"001D0017\",\"reused\":\"0\",\"proto\":\"TLSv1.3\",\"status\":\"200\"}"
+          ]
+        },
+        "downgrade": {
+          "client_offered": [
+            "X25519MLKEM768",
+            "x25519",
+            "secp256r1"
+          ],
+          "after_rewrite": [
+            "x25519",
+            "secp256r1"
+          ],
+          "client_result": "aborted: SSLError: [SSL: RECORD_LAYER_FAILURE] record layer failure (_ssl.c:1148)"
+        },
+        "tickets_full_pqc_handshake": 2,
+        "resume_pq_ticket_pqc_client": {
+          "established": true,
+          "reused": true,
+          "negotiated_group": "X25519MLKEM768",
+          "tickets_received": 1,
+          "http_200": true,
+          "early_data": [
+            "Early data was not sent"
+          ],
+          "alert": [
+            "<<< TLS 1.3, Alert [length 0002], warning close_notify"
+          ]
+        },
+        "resume_pq_ticket_classical_client": {
+          "established": true,
+          "reused": true,
+          "negotiated_group": null,
+          "tickets_received": 1,
+          "http_200": true,
+          "early_data": [
+            "Early data was not sent"
+          ],
+          "alert": [
+            "<<< TLS 1.3, Alert [length 0002], warning close_notify"
+          ]
+        },
+        "psk_ke_only": {
+          "established": true,
+          "resumed": false,
+          "http_200": true
+        },
+        "early_data": [
+          "Early data was not sent"
+        ],
+        "switch_to_strict": {
+          "mechanism": "SIGUSR2 to the master process (configuration file rewrite + graceful reload)",
+          "seconds": 2.01,
+          "error": null
+        },
+        "after_switch_degraded_ticket_classical_client": {
+          "established": false,
+          "reused": false,
+          "negotiated_group": null,
+          "tickets_received": 0,
+          "http_200": false,
+          "early_data": [
+            "Early data was not sent"
+          ],
+          "alert": [
+            "<<< TLS 1.3, Alert [length 0002], fatal handshake_failure"
+          ]
+        },
+        "after_switch_degraded_ticket_pqc_client": {
+          "established": true,
+          "reused": false,
+          "negotiated_group": "X25519MLKEM768",
+          "tickets_received": 2,
+          "http_200": true,
+          "early_data": [
+            "Early data was not sent"
+          ],
+          "alert": [
+            "<<< TLS 1.3, Alert [length 0002], warning close_notify"
+          ]
+        },
+        "after_switch_matrix": {
+          "pqc_browser": {
+            "result": "served",
+            "client_group": "X25519MLKEM768",
+            "version": "TLSv1.3",
+            "backend_X-PQC-Group": "X25519MLKEM768",
+            "backend_X-PQC-Status": "full_pqc",
+            "backend_X-PQC-TLS-Version": null
+          },
+          "classical_tls13": {
+            "result": "refused",
+            "error": "[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1148)"
+          }
+        }
+      },
+      "strict": {
+        "matrix": {
+          "pqc_browser": {
+            "result": "served",
+            "client_group": "X25519MLKEM768",
+            "version": "TLSv1.3",
+            "backend_X-PQC-Group": "X25519MLKEM768",
+            "backend_X-PQC-Status": "full_pqc",
+            "backend_X-PQC-TLS-Version": null
+          },
+          "pqc_no_keyshare": {
+            "result": "served",
+            "client_group": "X25519MLKEM768",
+            "version": "TLSv1.3",
+            "backend_X-PQC-Group": "X25519MLKEM768",
+            "backend_X-PQC-Status": "full_pqc",
+            "backend_X-PQC-TLS-Version": null
+          },
+          "classical_tls13": {
+            "result": "refused",
+            "error": "[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1148)"
+          },
+          "classical_tls12": {
+            "result": "refused",
+            "error": "[SSL: TLSV1_ALERT_PROTOCOL_VERSION] tlsv1 alert protocol version (_ssl.c:1148)"
+          },
+          "mlkem_pure": {
+            "result": "refused",
+            "error": "[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1148)"
+          }
+        },
+        "observability_new_log_lines": {
+          "stdout.log": [
+            "{\"group\":\"X25519MLKEM768\",\"offered\":\"11EC001D0017\",\"reused\":\"0\",\"proto\":\"TLSv1.3\",\"status\":\"200\"}",
+            "{\"error\":\"SSL handshake failure\",\"ssl_error\":\"error:0A000065:SSL routines::no suitable key share\",\"offered\":\"001D0017\"}"
+          ]
+        },
+        "downgrade": {
+          "client_offered": [
+            "X25519MLKEM768",
+            "x25519",
+            "secp256r1"
+          ],
+          "after_rewrite": [
+            "x25519",
+            "secp256r1"
+          ],
+          "client_result": "aborted: SSLError: [SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1148)"
+        },
+        "tickets_full_pqc_handshake": 2,
+        "resume_pq_ticket_pqc_client": {
+          "established": true,
+          "reused": true,
+          "negotiated_group": "X25519MLKEM768",
+          "tickets_received": 1,
+          "http_200": true,
+          "early_data": [
+            "Early data was not sent"
+          ],
+          "alert": [
+            "<<< TLS 1.3, Alert [length 0002], warning close_notify"
+          ]
+        },
+        "resume_pq_ticket_classical_client": {
+          "established": false,
+          "reused": false,
+          "negotiated_group": null,
+          "tickets_received": 0,
+          "http_200": false,
+          "early_data": [
+            "Early data was not sent"
+          ],
+          "alert": [
+            "<<< TLS 1.3, Alert [length 0002], fatal handshake_failure"
+          ]
+        },
+        "psk_ke_only": {
+          "established": true,
+          "resumed": false,
+          "http_200": true
+        },
+        "early_data": [
+          "Early data was not sent"
+        ]
+      },
+      "mldsa44_certificate": {
+        "served": true,
+        "server_sigalg": "mldsa44"
+      },
+      "strict_refusal_logging": {
+        "error-log-format configured": [
+          "{\"error\":\"SSL handshake failure\",\"ssl_error\":\"error:0A000065:SSL routines::no suitable key share\",\"offered\":\"001D0017\"}"
+        ]
+      }
+    },
+    {
+      "system": "caddy",
+      "version": [
+        "v2.11.9 h1:bhZtcRKQOq0fuLvEgCdPYvUxXyGn9kzjG4lh2332DTE="
+      ],
+      "groups_config": {
+        "permissive": "x25519mlkem768 x25519 secp256r1 secp384r1",
+        "strict": "x25519mlkem768"
+      },
+      "permissive": {
+        "matrix": {
+          "pqc_browser": {
+            "result": "served",
+            "client_group": "X25519MLKEM768",
+            "version": "TLSv1.3",
+            "backend_X-PQC-Group": null,
+            "backend_X-PQC-Status": null,
+            "backend_X-PQC-TLS-Version": "tls1.3"
+          },
+          "pqc_no_keyshare": {
+            "result": "served",
+            "client_group": "X25519MLKEM768",
+            "version": "TLSv1.3",
+            "backend_X-PQC-Group": null,
+            "backend_X-PQC-Status": null,
+            "backend_X-PQC-TLS-Version": "tls1.3"
+          },
+          "classical_tls13": {
+            "result": "served",
+            "client_group": "x25519",
+            "version": "TLSv1.3",
+            "backend_X-PQC-Group": null,
+            "backend_X-PQC-Status": null,
+            "backend_X-PQC-TLS-Version": "tls1.3"
+          },
+          "classical_tls12": {
+            "result": "served",
+            "client_group": "x25519",
+            "version": "TLSv1.2",
+            "backend_X-PQC-Group": null,
+            "backend_X-PQC-Status": null,
+            "backend_X-PQC-TLS-Version": "tls1.2"
+          },
+          "mlkem_pure": {
+            "result": "refused",
+            "error": "[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1148)"
+          }
+        },
+        "observability_new_log_lines": {
+          "access.log": [
+            "{\"level\":\"info\",\"ts\":1798241318.972801,\"logger\":\"http.log.access.log0\",\"msg\":\"handled request\",\"request\":{\"remote_ip\":\"127.0.0.1\",\"remote_port\":\"62468\",\"client_ip\":\"127.0.0.1\",\"proto\":\"HTTP/1.1\",\"method\":\"GET\",\"host\":\"localhost\",\"uri\":\"/echo\",\"headers\":{\"Connection\":[\"close\"]},\"tls\":{\"resumed\":false,\"version\":772,\"cipher_suite\":4865,\"proto\":\"http/1.1\",\"server_name\":\"localhost\",\"ech\":false}},\"bytes_read\":0,\"user_id\":\"\",\"duration\":0.001176959,\"size\":359,\"status\":200,\"resp_headers\":{\"Content-Type\":[\"application/json\"],\"Via\":[\"1.1 Caddy\"],\"Alt-Svc\":[\"h3=\\\":9621\\\"; ma=2592000\"],\"Set-Cookie\":[\"REDACTED\"],\"Content-Length\":[\"359\"],\"Server\":[\"LegacyApp/1.0 Python/3.15.3\"],\"Date\":[\"Fri, 25 Dec 2026 23:28:38 GMT\"]}}",
+            "{\"level\":\"info\",\"ts\":1798241318.976728,\"logger\":\"http.log.access.log0\",\"msg\":\"handled request\",\"request\":{\"remote_ip\":\"127.0.0.1\",\"remote_port\":\"62469\",\"client_ip\":\"127.0.0.1\",\"proto\":\"HTTP/1.1\",\"method\":\"GET\",\"host\":\"localhost\",\"uri\":\"/echo\",\"headers\":{\"Connection\":[\"close\"]},\"tls\":{\"resumed\":false,\"version\":772,\"cipher_suite\":4865,\"proto\":\"http/1.1\",\"server_name\":\"localhost\",\"ech\":false}},\"bytes_read\":0,\"user_id\":\"\",\"duration\":0.000901917,\"size\":359,\"status\":200,\"resp_headers\":{\"Content-Length\":[\"359\"],\"Via\":[\"1.1 Caddy\"],\"Alt-Svc\":[\"h3=\\\":9621\\\"; ma=2592000\"],\"Server\":[\"LegacyApp/1.0 Python/3.15.3\"],\"Date\":[\"Fri, 25 Dec 2026 23:28:38 GMT\"],\"Content-Type\":[\"application/json\"],\"Set-Cookie\":[\"REDACTED\"]}}"
+          ],
+          "stdout.log": [],
+          "caddy.log": []
+        },
+        "downgrade": {
+          "client_offered": [
+            "X25519MLKEM768",
+            "x25519",
+            "secp256r1"
+          ],
+          "after_rewrite": [
+            "x25519",
+            "secp256r1"
+          ],
+          "client_result": "aborted: SSLError: [SSL: RECORD_LAYER_FAILURE] record layer failure (_ssl.c:1148)"
+        },
+        "tickets_full_pqc_handshake": 1,
+        "resume_pq_ticket_pqc_client": {
+          "established": true,
+          "reused": true,
+          "negotiated_group": "X25519MLKEM768",
+          "tickets_received": 1,
+          "http_200": true,
+          "early_data": [
+            "Early data was not sent"
+          ],
+          "alert": [
+            "<<< TLS 1.3, Alert [length 0002], warning close_notify"
+          ]
+        },
+        "resume_pq_ticket_classical_client": {
+          "established": true,
+          "reused": true,
+          "negotiated_group": null,
+          "tickets_received": 1,
+          "http_200": true,
+          "early_data": [
+            "Early data was not sent"
+          ],
+          "alert": [
+            "<<< TLS 1.3, Alert [length 0002], warning close_notify"
+          ]
+        },
+        "psk_ke_only": {
+          "established": true,
+          "resumed": false,
+          "http_200": true
+        },
+        "early_data": [
+          "Early data was not sent"
+        ],
+        "switch_to_strict": {
+          "mechanism": "caddy reload via the admin API (configuration file rewrite)",
+          "seconds": 2.04,
+          "error": null
+        },
+        "after_switch_degraded_ticket_classical_client": {
+          "established": false,
+          "reused": false,
+          "negotiated_group": null,
+          "tickets_received": 0,
+          "http_200": false,
+          "early_data": [
+            "Early data was not sent"
+          ],
+          "alert": [
+            "<<< TLS 1.3, Alert [length 0002], fatal handshake_failure"
+          ]
+        },
+        "after_switch_degraded_ticket_pqc_client": {
+          "established": true,
+          "reused": false,
+          "negotiated_group": "X25519MLKEM768",
+          "tickets_received": 1,
+          "http_200": true,
+          "early_data": [
+            "Early data was not sent"
+          ],
+          "alert": [
+            "<<< TLS 1.3, Alert [length 0002], warning close_notify"
+          ]
+        },
+        "after_switch_matrix": {
+          "pqc_browser": {
+            "result": "served",
+            "client_group": "X25519MLKEM768",
+            "version": "TLSv1.3",
+            "backend_X-PQC-Group": null,
+            "backend_X-PQC-Status": null,
+            "backend_X-PQC-TLS-Version": "tls1.3"
+          },
+          "classical_tls13": {
+            "result": "refused",
+            "error": "[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1148)"
+          }
+        }
+      },
+      "strict": {
+        "matrix": {
+          "pqc_browser": {
+            "result": "served",
+            "client_group": "X25519MLKEM768",
+            "version": "TLSv1.3",
+            "backend_X-PQC-Group": null,
+            "backend_X-PQC-Status": null,
+            "backend_X-PQC-TLS-Version": "tls1.3"
+          },
+          "pqc_no_keyshare": {
+            "result": "served",
+            "client_group": "X25519MLKEM768",
+            "version": "TLSv1.3",
+            "backend_X-PQC-Group": null,
+            "backend_X-PQC-Status": null,
+            "backend_X-PQC-TLS-Version": "tls1.3"
+          },
+          "classical_tls13": {
+            "result": "refused",
+            "error": "[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1148)"
+          },
+          "classical_tls12": {
+            "result": "refused",
+            "error": "[SSL: TLSV1_ALERT_PROTOCOL_VERSION] tlsv1 alert protocol version (_ssl.c:1148)"
+          },
+          "mlkem_pure": {
+            "result": "refused",
+            "error": "[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1148)"
+          }
+        },
+        "observability_new_log_lines": {
+          "access.log": [
+            "{\"level\":\"info\",\"ts\":1798241324.041947,\"logger\":\"http.log.access.log0\",\"msg\":\"handled request\",\"request\":{\"remote_ip\":\"127.0.0.1\",\"remote_port\":\"62497\",\"client_ip\":\"127.0.0.1\",\"proto\":\"HTTP/1.1\",\"method\":\"GET\",\"host\":\"localhost\",\"uri\":\"/echo\",\"headers\":{\"Connection\":[\"close\"]},\"tls\":{\"resumed\":false,\"version\":772,\"cipher_suite\":4865,\"proto\":\"http/1.1\",\"server_name\":\"localhost\",\"ech\":false}},\"bytes_read\":0,\"user_id\":\"\",\"duration\":0.00129825,\"size\":359,\"status\":200,\"resp_headers\":{\"Server\":[\"LegacyApp/1.0 Python/3.15.3\"],\"Date\":[\"Fri, 25 Dec 2026 23:28:44 GMT\"],\"Content-Type\":[\"application/json\"],\"Set-Cookie\":[\"REDACTED\"],\"Via\":[\"1.1 Caddy\"],\"Alt-Svc\":[\"h3=\\\":9621\\\"; ma=2592000\"],\"Content-Length\":[\"359\"]}}"
+          ],
+          "stdout.log": [],
+          "caddy.log": []
+        },
+        "downgrade": {
+          "client_offered": [
+            "X25519MLKEM768",
+            "x25519",
+            "secp256r1"
+          ],
+          "after_rewrite": [
+            "x25519",
+            "secp256r1"
+          ],
+          "client_result": "aborted: SSLError: [SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1148)"
+        },
+        "tickets_full_pqc_handshake": 1,
+        "resume_pq_ticket_pqc_client": {
+          "established": true,
+          "reused": true,
+          "negotiated_group": "X25519MLKEM768",
+          "tickets_received": 1,
+          "http_200": true,
+          "early_data": [
+            "Early data was not sent"
+          ],
+          "alert": [
+            "<<< TLS 1.3, Alert [length 0002], warning close_notify"
+          ]
+        },
+        "resume_pq_ticket_classical_client": {
+          "established": false,
+          "reused": false,
+          "negotiated_group": null,
+          "tickets_received": 0,
+          "http_200": false,
+          "early_data": [
+            "Early data was not sent"
+          ],
+          "alert": [
+            "<<< TLS 1.3, Alert [length 0002], fatal handshake_failure"
+          ]
+        },
+        "psk_ke_only": {
+          "established": true,
+          "resumed": false,
+          "http_200": true
+        },
+        "early_data": [
+          "Early data was not sent"
+        ]
+      },
+      "mldsa44_certificate": {
+        "served": true,
+        "server_sigalg": "mldsa44"
+      },
+      "strict_refusal_logging": {
+        "default (info)": [],
+        "debug": [
+          "{\"level\":\"debug\",\"ts\":1798241328.343807,\"logger\":\"http.stdlib\",\"msg\":\"http: TLS handshake error from 127.0.0.1:62517: tls: no key exchanges supported by both client and server\"}"
+        ]
+      }
+    }
+  ],
+  "build_info": {
+    "haproxy_ssl": [
+      "Built with SSL library version : OpenSSL 4.1.1 1 Dec 2026",
+      "Running on SSL library version : OpenSSL 4.1.1 1 Dec 2026",
+      "SSL library supports TLS extensions : yes",
+      "SSL library supports SNI : yes",
+      "SSL library FIPS mode : no",
+      "SSL library default verify directory : /opt/homebrew/etc/openssl@4/certs",
+      "SSL library supports : SSLv3 TLSv1.0 TLSv1.1 TLSv1.2 TLSv1.3"
+    ],
+    "caddy_go": [
+      "go\tgo1.27.3"
+    ],
+    "caddy_placeholders_source": "caddyserver/caddy v2.11.9 modules/caddyhttp/replacer.go getTLSReplacement(): version, cipher_suite, resumed, proto, proto_mutual, server_name, ech, client.* (no negotiated-group placeholder)"
+  }
+}

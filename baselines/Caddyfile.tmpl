@@ -1,0 +1,32 @@
+# Caddy equivalent of pqproxy {MODE} mode (R2, experiment E3).
+# 'curves' verified against https://caddyserver.com/docs/caddyfile/directives/tls (fetched 2026-12-26):
+# supported values x25519mlkem768 (PQC), x25519, secp256r1, secp384r1, secp521r1. Go crypto/tls has no
+# tuple/HRR-preference syntax, and Caddy exposes no placeholder for the negotiated group that we could find;
+# both are tested empirically.
+{
+    admin 127.0.0.1:{ADMIN_PORT}
+    auto_https off
+    {GLOBAL_EXTRA}
+    log {
+        output file "{RUN}/caddy.log"
+        format json
+    }
+}
+https://localhost:{PORT} {
+    bind 127.0.0.1
+    tls "{CERT}" "{KEY}" {
+        protocols {MINVER} tls1.3
+        curves {GROUPS}
+    }
+    log {
+        output file "{RUN}/access.log"
+        format json
+    }
+    reverse_proxy https://127.0.0.1:{BACKEND_PORT} {
+        header_up X-PQC-TLS-Version {http.request.tls.version}
+        transport http {
+            tls_trust_pool file "{BACKEND_CA}"
+            tls_server_name localhost
+        }
+    }
+}

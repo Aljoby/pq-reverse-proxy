@@ -1,0 +1,46 @@
+# nginx equivalent of pqproxy {MODE} mode (R2, experiment E3).
+# Directives verified against https://nginx.org/en/docs/http/ngx_http_ssl_module.html (fetched 2026-12-26):
+#   ssl_ecdh_curve accepts hybrid groups and, with OpenSSL >= 3.5, '/'-separated tuples so that a group can be
+#   requested via HelloRetryRequest; $ssl_curve = negotiated group (OpenSSL >= 3.0); $ssl_curves = client's list
+#   (new sessions only); $ssl_session_reused; $ssl_sigalg (OpenSSL >= 3.5).
+worker_processes 1;
+daemon off;
+pid "{RUN}/nginx.pid";
+error_log "{RUN}/error.log" {ERRLEVEL};
+events { worker_connections 1024; }
+http {
+    client_body_temp_path "{RUN}/tmp_body";
+    proxy_temp_path "{RUN}/tmp_proxy";
+    fastcgi_temp_path "{RUN}/tmp_fcgi";
+    uwsgi_temp_path "{RUN}/tmp_uwsgi";
+    scgi_temp_path "{RUN}/tmp_scgi";
+    log_format pq escape=json '{"group":"$ssl_curve","offered":"$ssl_curves","reused":"$ssl_session_reused",'
+                              '"proto":"$ssl_protocol","sigalg":"$ssl_sigalg","status":"$status"}';
+    access_log "{RUN}/access.log" pq;
+    map $ssl_curve $pqc_status {                      # policy outcome forwarded to the backend
+        ~*mlkem  full_pqc;
+        default  degraded;
+    }
+    upstream legacy { server 127.0.0.1:{BACKEND_PORT}; keepalive 64; }
+    server {
+        listen 127.0.0.1:{PORT} ssl;
+        ssl_certificate     "{CERT}";
+        ssl_certificate_key "{KEY}";
+        ssl_protocols {PROTOCOLS};
+        ssl_ecdh_curve "{GROUPS}";
+        ssl_session_tickets on;
+        location / {
+            proxy_pass https://legacy;
+            proxy_http_version 1.1;
+            proxy_set_header Connection "";
+            proxy_set_header Host $host;
+            proxy_set_header X-PQC-Group $ssl_curve;
+            proxy_set_header X-PQC-Status $pqc_status;
+            proxy_ssl_trusted_certificate "{BACKEND_CA}";
+            proxy_ssl_verify on;
+            proxy_ssl_name localhost;
+            proxy_ssl_server_name on;
+            proxy_ssl_session_reuse on;
+        }
+    }
+}

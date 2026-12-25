@@ -1,0 +1,24 @@
+# HAProxy equivalent of pqproxy {MODE} mode (R2, experiment E3).
+# Keywords verified against https://docs.haproxy.org/3.5/configuration.html (fetched 2026-12-26):
+#   bind 'curves' (colon-delimited group list), 'ssl-min-ver', sample fetches ssl_fc_curve (negotiated group,
+#   OpenSSL >= 3.0), ssl_fc_eclist_bin (client's groups; needs tune.ssl.capture-buffer-size), ssl_fc_is_resumed,
+#   ssl_fc_err_str, and error-log-format for connections that fail before an HTTP request exists.
+global
+    log stdout format raw local0 info
+    tune.ssl.capture-buffer-size 128
+defaults
+    mode http
+    log global
+    timeout connect 5s
+    timeout client 15s
+    timeout server 15s
+    log-format '{"group":"%[ssl_fc_curve]","offered":"%[ssl_fc_eclist_bin(1),hex]","reused":"%[ssl_fc_is_resumed]","proto":"%[ssl_fc_protocol]","status":"%ST"}'
+    error-log-format '{"error":"%[fc_err_str]","ssl_error":"%[ssl_fc_err_str]","offered":"%[ssl_fc_eclist_bin(1),hex]"}'
+frontend fe
+    bind 127.0.0.1:{PORT} ssl crt "{PEM}" ssl-min-ver {MINVER} curves {GROUPS}
+    http-request set-header X-PQC-Group %[ssl_fc_curve]
+    http-request set-header X-PQC-Status full_pqc if { ssl_fc_curve -i -m sub mlkem }
+    http-request set-header X-PQC-Status degraded unless { ssl_fc_curve -i -m sub mlkem }
+    default_backend legacy
+backend legacy
+    server legacy 127.0.0.1:{BACKEND_PORT} ssl verify required ca-file "{BACKEND_CA}" sni str(localhost) verifyhost localhost
