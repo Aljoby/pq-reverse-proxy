@@ -11,10 +11,15 @@ import sys
 import time
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "bench"))
 sys.path.insert(0, str(ROOT))
 from lab import LAB, client_context, https_request, start_backend, start_proxy, stop, write_config  # noqa: E402
+
+# The client side (set_groups, SSLSocket.group) needs Python >= 3.15; the CI job on 3.15 runs this test.
+pytestmark = pytest.mark.skipif(not hasattr(ssl.SSLContext, "set_groups"), reason="needs Python >= 3.15 client")
 
 PORT, BACKEND = 8495, 9467
 LINGER0 = struct.pack("ii", 1, 0)
