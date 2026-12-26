@@ -1,0 +1,35 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Debian trixie images: Python is linked against Debian's OpenSSL 3.5, which provides
+        # ML-KEM natively. 3.15 exercises the native path; 3.13 the openssl-conf path.
+        python: ["3.13", "3.15"]
+    container: python:${{ matrix.python }}-trixie
+    env:
+      OPENSSL: openssl
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools (OpenSSL CLI; Debian python3.13 as the legacy interpreter for path tests)
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq openssl python3 > /dev/null
+          openssl version
+          python -c "import ssl, sys; print(sys.version); print(ssl.OPENSSL_VERSION); assert ssl.OPENSSL_VERSION_INFO >= (3, 5)"
+      - name: Install test dependencies
+        run: python -m pip install -q -e ".[test]"
+      - name: Generate test-only PKI (never committed)
+        run: bash scripts/gen_certs.sh lab/certs
+      - name: Run tests
+        run: python -m pytest -q -rs tests
