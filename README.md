@@ -186,8 +186,13 @@ PY=.venv/bin/python PY313="$(uv python find 3.13)" OPENSSL="$(brew --prefix open
 E5 (network emulation) needs Linux network namespaces. Run it as root in a Linux VM, from a writable copy of the repository:
 
 ```bash
-sudo PY=$(uv python find 3.15) $(uv python find 3.15) bench/netem/run_netem.py
+P=$(uv python find 3.15)
+sudo PY=$P $P bench/netem/run_netem.py --out results/r2/netem              # grid + pcap, about 4 h
+sudo PY=$P $P bench/netem/run_netem.py --out results/r2/netem --mixed-only # mixed workload, about 40 min
+$P bench/netem/workers_resume.py                                           # cross-worker resumption (no root)
 ```
+
+Then, on any machine: `python bench/netem/analyse_netem.py` and `python bench/netem/analyse_mixed.py`.
 
 The exact versions, the analysis plan, and the one pre-declared run exclusion of the paper's E4 campaign are listed in [`docs/REPRODUCIBILITY.md`](docs/REPRODUCIBILITY.md).
 
@@ -213,6 +218,16 @@ Testbed: Apple MacBook Pro, **M4 Max** (12P + 4E cores, 64 GB), macOS 15.6, CPyt
 - **The dominant costs are the extra hop and the Python data path.** Without backend pooling the proxy adds 0.25 ms per new-connection request, and nginx is 42 % faster with the same hybrid group.
 - **Strict is enforced inside the handshake** on Python 3.10–3.15; see `docs/ENFORCEMENT.md` and `results/r2/enforcement_paths.json`.
 - **Active downgrade fails.** Stripping the ML-KEM key share from the ClientHello makes the handshake fail in Permissive mode, or be refused in Strict mode; it never silently downgrades.
+
+**Under network emulation** (Linux VM, `tc netem` on the client–proxy link, 26 path conditions, 50 400 connections, 0 failures; `results/r2/netem/summary.json`):
+
+- **The hybrid key exchange costs no extra round trip.** A HelloRetryRequest costs a full one.
+- **The certificate chain decides whether the server's flight fits in the initial congestion window (10 segments).**
+  - **One round trip:** ML-DSA-44, with or without an ML-DSA-44 intermediate (6 and 9 segments), and an ML-DSA-65 leaf (8 segments).
+  - **Two round trips:** ML-DSA-65 with an intermediate (12 segments) and ML-DSA-87 (11 and 15 segments).
+- **Larger flights are delayed by loss more often:** 21.5–32.0 % of ML-DSA handshakes against 12.3–14.8 % of ECDSA handshakes at 5 % loss. This is an exploratory measure, defined after the data were collected.
+- **Mixed workload** (SURGE response sizes, Poisson arrivals at 20–100 req/s, 50 ms RTT, 0.5 % loss): the median response time of the four configurations differs by at most 2 ms (`results/r2/netem/mixed/summary.json`).
+- **Resumption across workers (Linux, 4 workers):** 39 of 39 attempts on the issuing worker resumed and 0 of 161 on the others, because ticket keys are per process (`results/r2/netem/workers_resume.json`).
 
 Raw data: `results/r2/` for the second revision, and `results/*.json` for the measurements of the first revision.
 

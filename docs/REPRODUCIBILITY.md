@@ -83,3 +83,15 @@ The client closes each socket with an immediate reset (`SO_LINGER {1, 0}`) after
 
 - On macOS, `SO_REUSEPORT` does not spread connections across `--workers` processes, so multi-worker behaviour is measured on Linux.
 - With hybrid key exchange, the per-run median handshake time of the proxy varies between about 0.43 and 0.51 ms. The values concentrate near two levels, and we have not identified the cause (see `results/r2/campaign/main/exploratory_spread.json`). Throughput is not affected.
+
+### E5 network emulation: analysis deviations
+
+The hypotheses H5a–H5c and the metrics were declared before the grid ran (see the paper's analysis plan). Two measures were added after the data had been collected, and the paper labels them exploratory:
+
+- **Round trips are counted relative to the measured TCP connect time of the same cell**, not the nominal RTT. The virtualised path adds 3–12 ms to every RTT, which made a one-round-trip handshake look like 1.1–1.3 nominal RTTs. The nominal ratio is still reported in `summary.json`.
+- **Loss sensitivity is measured as the share of handshakes delayed by loss:** handshakes slower than the slowest handshake of the same configuration and RTT at 0 % loss. Failed connections would count as delayed; there were none. The pre-declared p90/p99 are in `summary.json` and `table_netem_loss.tex`; at N = 200 they are dominated by single retransmission timeouts.
+
+The mixed-workload analysis was declared descriptive before the runs. The breakdown by response size (`exploratory_fast_by_size`) was added after seeing the data.
+
+`workers_resume.py` derives its result only from the proxy's session-log records (`resumed`, `psk_offered`, worker PID). An earlier version matched client attempts to log lines by order. That mis-attributed the records, because `start_proxy`'s readiness probe also leaves a record. The bug was fixed before any result was reported.
+
