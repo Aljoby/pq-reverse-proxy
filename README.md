@@ -89,9 +89,9 @@ python -c "import ssl,sys; print(sys.version, ssl.OPENSSL_VERSION, hasattr(ssl.S
 export OPENSSL="$(brew --prefix openssl@3)/bin/openssl"
 bash scripts/gen_certs.sh lab/certs
 
-# 3. run the 41 tests
+# 3. run the tests
 export PQPROXY_PY313="$(uv python find 3.13)"   # a 3.13 linked to OpenSSL >= 3.5
-python -m pytest -q tests                        # -> 41 passed
+python -m pytest -q tests                        # -> 62 passed
 ```
 
 ### Run the proxy
@@ -164,29 +164,57 @@ uv run --no-project -p 3.12 --with matplotlib --with numpy python bench/make_fig
 
 `--no-project` matters: without it, `uv` would replace `.venv`.
 
+### Second revision (results/r2/)
+
+`scripts/run_r2.sh` reproduces the experiments added in the second revision. It runs, in order:
+
+- the tests;
+- E1, the enforcement path per Python runtime, with a decrypted canary capture;
+- E2, resumption and PSK modes;
+- E3, nginx, HAProxy and Caddy under equivalent configurations;
+- primitives and handshakes, including bytes per direction and certificate chains;
+- E6, ML-DSA versus Falcon in liboqs (optional);
+- E4, the 30-run interleaved campaign, with its pre-declared analysis (`bench/stats.py`) and the LaTeX tables.
+
+Run it with:
+
+```bash
+PY=.venv/bin/python PY313="$(uv python find 3.13)" OPENSSL="$(brew --prefix openssl@3)/bin/openssl" \
+  caffeinate -i bash scripts/run_r2.sh        # about 3.5 h, mostly the E4 campaign
+```
+
+E5 (network emulation) needs Linux network namespaces. Run it as root in a Linux VM, from a writable copy of the repository:
+
+```bash
+sudo PY=$(uv python find 3.15) $(uv python find 3.15) bench/netem/run_netem.py
+```
+
+The exact versions, the analysis plan, and the one pre-declared run exclusion of the paper's E4 campaign are listed in [`docs/REPRODUCIBILITY.md`](docs/REPRODUCIBILITY.md).
+
 ## Summary of results
 
-Testbed: Apple MacBook Pro, **M4 Max** (12P + 4E cores, 64 GB), macOS 15.6, CPython 3.15.0rc2 with OpenSSL 3.5.8. Client, proxy and backend ran on the same host over loopback. Values are medians. End-to-end figures are the median of three independent runs.
+Testbed: Apple MacBook Pro, **M4 Max** (12P + 4E cores, 64 GB), macOS 15.6, CPython 3.15.3 with OpenSSL 3.5.10. Client, proxy and backend run on one host over loopback. The end-to-end values are medians over **30 interleaved, randomised runs**, with 95 % bootstrap confidence intervals (`results/r2/campaign/main/stats.md`). The backend presents ECDSA-P256 in every configuration, so its certificate does not bias the comparison with direct access.
 
-| Configuration (external leg) | Handshake p50 (ms) | Proxy CPU / handshake (ms) | New-connection request p50 (ms) | Throughput, new conn., C = 32 (req/s) | Keep-alive, C = 32 (req/s) |
-|---|---|---|---|---|---|
-| Direct to legacy backend (no proxy, RSA-2048) | — | — | 0.760 | 1 535 | 24 156 |
-| Proxy, classical X25519 + ECDSA-P256 | 0.367 | 0.317 | 0.533 | 3 308 | 10 215 |
-| Proxy, **hybrid X25519MLKEM768** + ECDSA-P256 | 0.412 | 0.336 | 0.680 | 3 224 (−2.5 %) | 10 165 |
-| … same, **Strict** mode | 0.416 | 0.327 | 0.589 | 3 257 (−1.5 %) | 10 364 |
-| Hybrid + RSA-2048 certificate | 0.690 | 0.649 | 0.977 | 3 177 (−4.0 %) | 10 264 |
-| Hybrid + **ML-DSA-44** certificate | 0.597 | 0.566 | 0.866 | 3 074 (−7.1 %) | 10 200 |
-| Hybrid + ML-DSA-65 certificate | 0.785 | 0.732 | 1.080 | 3 084 (−6.8 %) | 10 262 |
+| Configuration | New-conn. throughput, C = 32 (req/s) | New-conn. latency p50 (ms) | Keep-alive throughput, C = 32 |
+|---|---|---|---|
+| Direct to backend (ECDSA) | 2 264 [2 261, 2 269] | 0.654 | 26 597 |
+| Proxy, X25519, no backend pool | 2 689 [2 663, 2 706] | 0.901 | 2 794 |
+| Proxy, X25519 | 3 522 [3 507, 3 527] | 0.529 | 10 593 |
+| Proxy, **hybrid X25519MLKEM768** | 3 432 [3 419, 3 437] | 0.670 | 10 588 |
+| … same, **Strict** mode | 3 436 [3 427, 3 444] | 0.679 | 10 583 |
+| Hybrid + RSA-2048 certificate | 3 388 [3 381, 3 393] | 0.943 | 10 612 |
+| Hybrid + **ML-DSA-44** certificate | 3 377 [3 369, 3 383] | 0.864 | 10 571 |
+| Hybrid + ML-DSA-65 certificate | 3 294 [3 288, 3 299] | 1.029 | 10 578 |
+| nginx 1.31.11, hybrid (same setup) | 4 861 [4 848, 4 869] | 0.516 | 24 233 |
 
-- **Hybrid ML-KEM is nearly free.** It adds about 0.05 ms per handshake. It also adds 1.2 kB on the wire: the ClientHello grows from 235 to 1 457 B, and the server's flight from 855 to 1 925 B.
-- **Strict costs the same as Permissive** within run-to-run variation.
-- **ML-DSA-44 is cheaper per handshake than RSA-2048.** Its server flight (7.9 kB) still fits in one initial TCP congestion window.
-- **The dominant cost is the Python forwarding hop**, about +0.09 ms per request on persistent connections, not the post-quantum cryptography.
-- **Active downgrade fails.** Stripping the ML-KEM key share from the ClientHello makes the handshake fail (Permissive) or be rejected (Strict); it never silently downgrades.
+- **Hybrid ML-KEM costs little.** It lowers new-connection throughput by 2.6 % (95 % CI 2.2–3.0 %), which is inside the pre-declared ±3 % equivalence margin. On the wire, the ClientHello grows by 1 222 B and the server's flight by 1 070 B (`results/r2/handshake.json`).
+- **Strict mode is equivalent to Permissive** within ±2 %.
+- **ML-DSA-44 costs less latency than RSA-2048.** Its server flight is 7.9 kB, or 11.9 kB with an intermediate certificate.
+- **The dominant costs are the extra hop and the Python data path.** Without backend pooling the proxy adds 0.25 ms per new-connection request, and nginx is 42 % faster with the same hybrid group.
+- **Strict is enforced inside the handshake** on Python 3.10–3.15; see `docs/ENFORCEMENT.md` and `results/r2/enforcement_paths.json`.
+- **Active downgrade fails.** Stripping the ML-KEM key share from the ClientHello makes the handshake fail in Permissive mode, or be refused in Strict mode; it never silently downgrades.
 
-<p align="center"><img src="docs/images/throughput.png" width="820" alt="Throughput: median of three runs, whiskers = range"></p>
-
-Raw data: `results/*.json`. Manual-test logs from the macOS run: `results/manual_tests_macos/`. An earlier x86-64 run (including Falcon via liboqs) is in `results/supplementary_x86_sandbox/`.
+Raw data: `results/r2/` for the second revision, and `results/*.json` for the measurements of the first revision.
 
 ## Repository layout
 

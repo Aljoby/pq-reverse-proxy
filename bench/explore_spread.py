@@ -11,8 +11,14 @@ from scipy import stats as ST
 sys.path.insert(0, str(Path(__file__).parent))
 import stats as S  # noqa: E402
 
-d, runs, vals = S.load("main", {1})
-out = {"note": "exploratory, not pre-declared; run 1 excluded as in the main analysis", "ranges_hs_p50_ms": {}, "spearman": {}}
+import argparse  # noqa: E402
+ap = argparse.ArgumentParser()
+ap.add_argument("--tag", default="main")
+ap.add_argument("--exclude", default="", help="comma-separated run indices, as for stats.py")
+a = ap.parse_args()
+excl = {int(x) for x in a.exclude.split(",") if x}
+d, runs, vals = S.load(a.tag, excl)
+out = {"note": "exploratory, not pre-declared", "excluded_runs": sorted(excl), "ranges_hs_p50_ms": {}, "spearman": {}}
 for lab in vals:
     v = list(vals[lab]["hs_p50_ms"].values())
     out["ranges_hs_p50_ms"][lab] = [min(v), max(v)]

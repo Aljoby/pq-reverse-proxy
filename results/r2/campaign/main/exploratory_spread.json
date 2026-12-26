@@ -1,5 +1,8 @@
 {
-  "note": "exploratory, not pre-declared; run 1 excluded as in the main analysis",
+  "note": "exploratory, not pre-declared",
+  "excluded_runs": [
+    1
+  ],
   "ranges_hs_p50_ms": {
     "proxy-classical-nopool": [
       0.3833329537883401,
