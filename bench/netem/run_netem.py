@@ -145,6 +145,41 @@ def pcap_cell(out: Path, client_cfgs, rtt=50, loss=0, n=3):
     return rows
 
 
+MIXED_CONFIGS = ["x25519/ecdsa-leaf", "hybrid/ecdsa-leaf", "hybrid/mldsa44-leaf", "hybrid/mldsa44-chain"]
+MIXED_CELL = (50, 0.5)
+
+
+def run_mixed(out: Path, client_cfgs, a):
+    """Mixed workload (bench/netem/mixed.py) at one path condition; every (configuration, rate,
+    repetition) is a separate client run, executed in a seeded random order. The arrival schedule
+    depends only on (rate, repetition), so all configurations see identical workloads."""
+    md = out / "mixed"
+    md.mkdir(exist_ok=True)
+    sh("bash", str(NETNS), "shape", str(MIXED_CELL[0]), str(MIXED_CELL[1]))
+    by = {c["label"]: c for c in client_cfgs}
+    rates = [float(x) for x in a.mixed_rates.split(",")]
+    runs = [(lab, r, k) for lab in MIXED_CONFIGS for r in rates for k in range(a.mixed_reps)]
+    random.Random(SEED + 7).shuffle(runs)
+    for lab, rate, k in runs:
+        f = md / f"{lab.replace('/', '_')}_r{rate:g}_rep{k}.json"
+        if f.exists():
+            continue
+        c = by[lab]
+        t0 = time.time()
+        r = ns("cli", PY, str(ROOT / "bench" / "netem" / "mixed.py"), "--port", str(c["port"]), "--groups", c["groups"],
+               "--ca", c["ca"], "--rate", f"{rate:g}", "--duration", f"{a.mixed_duration:g}",
+               "--seed", str(SEED + 100 * k + int(rate)), check=False)
+        if r.returncode:
+            raise RuntimeError(f"mixed client failed ({lab}, {rate}): {r.stderr[-800:]}")
+        d = json.loads(r.stdout)
+        d.update({"config": lab, "rep": k, "cell": {"rtt_ms": MIXED_CELL[0], "loss_pct": MIXED_CELL[1]},
+                  "qdisc": sh("bash", str(NETNS), "show").stdout})
+        f.write_text(json.dumps(d))
+        errs = sum(1 for x in d["results"] if "error" in x)
+        print(f"mixed {lab:24s} rate={rate:5g} rep={k} {time.time() - t0:6.1f}s n={len(d['results'])} "
+              f"errors={errs} unfinished={d['unfinished']}", flush=True)
+
+
 def environment() -> dict:
     def cat(p):
         try:
@@ -174,6 +209,10 @@ def main():
     ap.add_argument("--losses", default=",".join(map(str, LOSSES)))
     ap.add_argument("--no-extra", action="store_true")
     ap.add_argument("--pcap-only", action="store_true")
+    ap.add_argument("--mixed-only", action="store_true", help="run only the mixed workload (after the grid)")
+    ap.add_argument("--mixed-rates", default="20,50,100")
+    ap.add_argument("--mixed-reps", type=int, default=3)
+    ap.add_argument("--mixed-duration", type=float, default=60)
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -200,10 +239,15 @@ def main():
             ports[label] = port
         client_cfgs = [{"label": lab, "port": ports[cv], "groups": GROUPS[g],
                         "ca": str(CERTS / CERT_VARIANTS[cv][0] / "ca.crt")} for lab, g, cv in CONFIGS]
-        (out / "environment.json").write_text(json.dumps(environment(), indent=2))
-        (out / "configs.json").write_text(json.dumps({"configs": CONFIGS, "groups": GROUPS,
+        envdir = out / "mixed" if a.mixed_only else out
+        envdir.mkdir(parents=True, exist_ok=True)
+        (envdir / "environment.json").write_text(json.dumps(environment(), indent=2))
+        (envdir / "configs.json").write_text(json.dumps({"configs": CONFIGS, "groups": GROUPS,
                                                       "cert_variants": CERT_VARIANTS, "client": client_cfgs}, indent=2))
 
+        if a.mixed_only:
+            run_mixed(out, client_cfgs, a)
+            return
         rows = pcap_cell(out, client_cfgs)
         print("pcap:", json.dumps(rows)[:300], flush=True)
         if a.pcap_only:
