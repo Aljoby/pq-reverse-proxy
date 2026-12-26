@@ -1,0 +1,290 @@
+[
+  {
+    "label": "x25519/ecdsa-leaf",
+    "server_port": 9800,
+    "server_segments": 1,
+    "server_bytes": 854,
+    "server_bursts": 1,
+    "max_segment": 854
+  },
+  {
+    "label": "x25519/ecdsa-leaf",
+    "server_port": 9800,
+    "server_segments": 1,
+    "server_bytes": 854,
+    "server_bursts": 1,
+    "max_segment": 854
+  },
+  {
+    "label": "x25519/ecdsa-leaf",
+    "server_port": 9800,
+    "server_segments": 1,
+    "server_bytes": 854,
+    "server_bursts": 1,
+    "max_segment": 854
+  },
+  {
+    "label": "x25519/ecdsa-chain",
+    "server_port": 9801,
+    "server_segments": 1,
+    "server_bytes": 1319,
+    "server_bursts": 1,
+    "max_segment": 1319
+  },
+  {
+    "label": "x25519/ecdsa-chain",
+    "server_port": 9801,
+    "server_segments": 1,
+    "server_bytes": 1320,
+    "server_bursts": 1,
+    "max_segment": 1320
+  },
+  {
+    "label": "x25519/ecdsa-chain",
+    "server_port": 9801,
+    "server_segments": 1,
+    "server_bytes": 1320,
+    "server_bursts": 1,
+    "max_segment": 1320
+  },
+  {
+    "label": "hybrid/ecdsa-leaf",
+    "server_port": 9800,
+    "server_segments": 2,
+    "server_bytes": 1923,
+    "server_bursts": 1,
+    "max_segment": 1448
+  },
+  {
+    "label": "hybrid/ecdsa-leaf",
+    "server_port": 9800,
+    "server_segments": 2,
+    "server_bytes": 1924,
+    "server_bursts": 1,
+    "max_segment": 1448
+  },
+  {
+    "label": "hybrid/ecdsa-leaf",
+    "server_port": 9800,
+    "server_segments": 2,
+    "server_bytes": 1925,
+    "server_bursts": 1,
+    "max_segment": 1448
+  },
+  {
+    "label": "hybrid/ecdsa-chain",
+    "server_port": 9801,
+    "server_segments": 2,
+    "server_bytes": 2388,
+    "server_bursts": 1,
+    "max_segment": 1448
+  },
+  {
+    "label": "hybrid/ecdsa-chain",
+    "server_port": 9801,
+    "server_segments": 2,
+    "server_bytes": 2388,
+    "server_bursts": 1,
+    "max_segment": 1448
+  },
+  {
+    "label": "hybrid/ecdsa-chain",
+    "server_port": 9801,
+    "server_segments": 2,
+    "server_bytes": 2390,
+    "server_bursts": 1,
+    "max_segment": 1448
+  },
+  {
+    "label": "hybrid-hrr/ecdsa-leaf",
+    "server_port": 9800,
+    "server_segments": 1,
+    "server_bytes": 99,
+    "server_bursts": 1,
+    "max_segment": 99
+  },
+  {
+    "label": "hybrid-hrr/ecdsa-leaf",
+    "server_port": 9800,
+    "server_segments": 1,
+    "server_bytes": 99,
+    "server_bursts": 1,
+    "max_segment": 99
+  },
+  {
+    "label": "hybrid-hrr/ecdsa-leaf",
+    "server_port": 9800,
+    "server_segments": 1,
+    "server_bytes": 99,
+    "server_bursts": 1,
+    "max_segment": 99
+  },
+  {
+    "label": "hybrid-hrr/ecdsa-chain",
+    "server_port": 9801,
+    "server_segments": 1,
+    "server_bytes": 99,
+    "server_bursts": 1,
+    "max_segment": 99
+  },
+  {
+    "label": "hybrid-hrr/ecdsa-chain",
+    "server_port": 9801,
+    "server_segments": 1,
+    "server_bytes": 99,
+    "server_bursts": 1,
+    "max_segment": 99
+  },
+  {
+    "label": "hybrid-hrr/ecdsa-chain",
+    "server_port": 9801,
+    "server_segments": 1,
+    "server_bytes": 99,
+    "server_bursts": 1,
+    "max_segment": 99
+  },
+  {
+    "label": "hybrid/mldsa44-leaf",
+    "server_port": 9802,
+    "server_segments": 6,
+    "server_bytes": 7866,
+    "server_bursts": 1,
+    "max_segment": 1448
+  },
+  {
+    "label": "hybrid/mldsa44-leaf",
+    "server_port": 9802,
+    "server_segments": 6,
+    "server_bytes": 7866,
+    "server_bursts": 1,
+    "max_segment": 1448
+  },
+  {
+    "label": "hybrid/mldsa44-leaf",
+    "server_port": 9802,
+    "server_segments": 6,
+    "server_bytes": 7866,
+    "server_bursts": 1,
+    "max_segment": 1448
+  },
+  {
+    "label": "hybrid/mldsa44-chain",
+    "server_port": 9803,
+    "server_segments": 9,
+    "server_bytes": 11919,
+    "server_bursts": 1,
+    "max_segment": 1448
+  },
+  {
+    "label": "hybrid/mldsa44-chain",
+    "server_port": 9803,
+    "server_segments": 9,
+    "server_bytes": 11919,
+    "server_bursts": 1,
+    "max_segment": 1448
+  },
+  {
+    "label": "hybrid/mldsa44-chain",
+    "server_port": 9803,
+    "server_segments": 9,
+    "server_bytes": 11919,
+    "server_bursts": 1,
+    "max_segment": 1448
+  },
+  {
+    "label": "hybrid/mldsa65-leaf",
+    "server_port": 9804,
+    "server_segments": 8,
+    "server_bytes": 10284,
+    "server_bursts": 1,
+    "max_segment": 1448
+  },
+  {
+    "label": "hybrid/mldsa65-leaf",
+    "server_port": 9804,
+    "server_segments": 8,
+    "server_bytes": 10284,
+    "server_bursts": 1,
+    "max_segment": 1448
+  },
+  {
+    "label": "hybrid/mldsa65-leaf",
+    "server_port": 9804,
+    "server_segments": 8,
+    "server_bytes": 10284,
+    "server_bursts": 1,
+    "max_segment": 1448
+  },
+  {
+    "label": "hybrid/mldsa65-chain",
+    "server_port": 9805,
+    "server_segments": 12,
+    "server_bytes": 15866,
+    "server_bursts": 2,
+    "max_segment": 1448
+  },
+  {
+    "label": "hybrid/mldsa65-chain",
+    "server_port": 9805,
+    "server_segments": 12,
+    "server_bytes": 15866,
+    "server_bursts": 2,
+    "max_segment": 1448
+  },
+  {
+    "label": "hybrid/mldsa65-chain",
+    "server_port": 9805,
+    "server_segments": 12,
+    "server_bytes": 15866,
+    "server_bursts": 2,
+    "max_segment": 1448
+  },
+  {
+    "label": "hybrid/mldsa87-leaf",
+    "server_port": 9806,
+    "server_segments": 11,
+    "server_bytes": 13560,
+    "server_bursts": 2,
+    "max_segment": 1448
+  },
+  {
+    "label": "hybrid/mldsa87-leaf",
+    "server_port": 9806,
+    "server_segments": 11,
+    "server_bytes": 13560,
+    "server_bursts": 2,
+    "max_segment": 1448
+  },
+  {
+    "label": "hybrid/mldsa87-leaf",
+    "server_port": 9806,
+    "server_segments": 11,
+    "server_bytes": 13560,
+    "server_bursts": 2,
+    "max_segment": 1448
+  },
+  {
+    "label": "hybrid/mldsa87-chain",
+    "server_port": 9807,
+    "server_segments": 15,
+    "server_bytes": 21100,
+    "server_bursts": 2,
+    "max_segment": 1448
+  },
+  {
+    "label": "hybrid/mldsa87-chain",
+    "server_port": 9807,
+    "server_segments": 15,
+    "server_bytes": 21100,
+    "server_bursts": 2,
+    "max_segment": 1448
+  },
+  {
+    "label": "hybrid/mldsa87-chain",
+    "server_port": 9807,
+    "server_segments": 15,
+    "server_bytes": 21100,
+    "server_bursts": 2,
+    "max_segment": 1448
+  }
+]

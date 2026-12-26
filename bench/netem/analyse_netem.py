@@ -9,6 +9,14 @@ with 95 % percentile-bootstrap intervals; p90 and p99; handshake time in units o
   H5b  the hybrid ClientHello (2 segments) costs no extra RTT at 0 % loss
   H5c  at loss >= 1 %, tails grow faster for larger server flights
 
+Added after the grid had run, and labelled exploratory in the paper:
+  * tls_rtt_units_measured = median handshake time / median TCP connect time in the same cell
+    and configuration. The emulated path adds 3-12 ms to the nominal RTT (VM timers and netem
+    scheduling, visible in connect_ms), which inflates the nominal ratio of a one-RTT handshake to
+    1.1-1.3. Connect time is one RTT of the same path, so this ratio counts round trips.
+  * delayed_pct = share of handshakes slower than the slowest handshake of the same configuration
+    and RTT at 0 % loss, i.e. handshakes that loss recovery delayed. Pooled over RTT 20-200 ms.
+
     python bench/netem/analyse_netem.py [--dir results/r2/netem]
       -> <dir>/summary.json, results/r2/table_netem_rtt.tex, results/r2/table_netem_loss.tex
 """
@@ -61,6 +69,7 @@ def main():
                 s["ttfb_ms"] = summarise([r["ttfb_ms"] for r in ok], rng)
                 s["connect_ms"] = summarise([r["connect_ms"] for r in ok], rng)
                 s["tls_rtt_units"] = s["tls_ms"]["median"] / rtt
+                s["tls_rtt_units_measured"] = s["tls_ms"]["median"] / s["connect_ms"]["median"]
                 s["groups"] = sorted({r["group"] for r in ok})
             out[label] = s
         cells[f.stem] = {"rtt_ms": rtt, "loss_pct": loss, "rate": rate, "n": c["n"], "seconds": c["seconds"],
@@ -76,11 +85,36 @@ def main():
 
     # Hypotheses at 0 % loss, RTT >= 20 ms (1 ms is dominated by processing time)
     zero = {k: v for k, v in cells.items() if v["loss_pct"] == 0 and v["rate"] is None and v["rtt_ms"] >= 20}
-    def rounds(label):
-        return {v["rtt_ms"]: round(v["configs"][label]["tls_rtt_units"], 2) for v in zero.values()
-                if "tls_rtt_units" in v["configs"].get(label, {})}
+    def rounds(label, key="tls_rtt_units"):
+        return {v["rtt_ms"]: round(v["configs"][label][key], 2) for v in zero.values()
+                if key in v["configs"].get(label, {})}
     labels = list(next(iter(cells.values()))["configs"]) if cells else []
     summary["tls_rtt_units_loss0"] = {lab: rounds(lab) for lab in labels}
+    summary["tls_rtt_units_measured_loss0"] = {lab: rounds(lab, "tls_rtt_units_measured") for lab in labels}
+
+    # Exploratory: share of handshakes delayed by loss recovery, pooled over RTT 20-200 ms
+    raw = {}
+    for f in sorted(d.glob("cell_*.json")):
+        c = json.loads(f.read_text())
+        if c["cell"]["rate"] is None:
+            raw[(c["cell"]["rtt_ms"], c["cell"]["loss_pct"])] = c["raw"]
+    losses = sorted({l for (_, l) in raw if l > 0})
+    pool_rtts = sorted({t for (t, _) in raw if t >= 20})
+    delayed = {}
+    for lab in labels:
+        delayed[lab] = {}
+        for loss in losses:
+            hits = n = 0
+            for t in pool_rtts:
+                thr = max(r["tls_ms"] for r in raw[(t, 0)][lab] if "error" not in r)
+                rows = raw[(t, loss)][lab]
+                n += len(rows)
+                hits += sum(1 for r in rows if "error" in r or r["tls_ms"] > thr)   # errors count as delayed
+            delayed[lab][str(loss)] = {"pct": 100.0 * hits / n, "n": n}
+    summary["delayed_pct"] = {"definition": "tls_ms above the maximum tls_ms of the same configuration and RTT "
+                                            "at 0 % loss; errors count as delayed; pooled over RTT "
+                                            + ",".join(f"{t:g}" for t in pool_rtts) + " ms",
+                              "by_config": delayed}
     (d / "summary.json").write_text(json.dumps(summary, indent=2))
 
     # Table: handshake time in RTT units at 0 % loss, and TTFB medians at RTT 50 ms
@@ -90,7 +124,7 @@ def main():
         segs = seg_by.get(lab)
         sg = "/".join(f"{s}" for s in sorted({x[0] for x in segs})) if segs else "--"
         bu = "/".join(f"{b}" for b in sorted({x[1] for x in segs})) if segs else "--"
-        r = rounds(lab)
+        r = rounds(lab, "tls_rtt_units_measured")
         lines.append(f"{lab_tex(lab)} & {sg} & {bu} & " + " & ".join(f"{r.get(t, float('nan')):.2f}" for t in rtts) + " \\\\")
     (ROOT / "results" / "r2" / "table_netem_rtt.tex").write_text("\n".join(lines) + "\n")
 
@@ -106,7 +140,16 @@ def main():
             row.append(f"{s['median']:.0f}/{s['p90']:.0f}/{s['p99']:.0f}" if s else "--")
         tl.append(" & ".join(row) + " \\\\")
     (ROOT / "results" / "r2" / "table_netem_loss.tex").write_text("\n".join(tl) + "\n")
-    print(json.dumps(summary["tls_rtt_units_loss0"], indent=1))
+
+    # Table: delayed share (%) per loss rate, pooled over RTT 20-200 ms
+    td = []
+    for lab in labels:
+        segs = seg_by.get(lab)
+        sg = "/".join(f"{x}" for x in sorted({y[0] for y in segs})) if segs else "--"
+        td.append(f"{lab_tex(lab)} & {sg} & " + " & ".join(f"{delayed[lab][str(l)]['pct']:.1f}" for l in losses) + " \\\\")
+    (ROOT / "results" / "r2" / "table_netem_delayed.tex").write_text("\n".join(td) + "\n")
+    print(json.dumps(summary["tls_rtt_units_measured_loss0"], indent=1))
+    print(json.dumps({k: {l: round(x["pct"], 1) for l, x in v.items()} for k, v in delayed.items()}, indent=1))
     print(json.dumps(summary["segments_rtt50_loss0"]))
 
 
