@@ -139,30 +139,19 @@ TOKEN=<your token>
 
 ## Reproducing the paper
 
-Stop the manual backend and proxy first; the benchmarks use port 9443. Then run:
+`scripts/run_all.sh` regenerates every result reported in the paper (raw data in `results/r2/`). Stop the manual backend and proxy first; the benchmarks use port 9443.
 
 ```bash
-ulimit -n 4096
-caffeinate -i bash -c 'PY=.venv/bin/python OPENSSL="$OPENSSL" bash scripts/run_all.sh'
+# recompute every statistic and table from the committed raw results (about 20 s)
+ANALYSIS_ONLY=1 PY=.venv/bin/python bash scripts/run_all.sh
+
+# measure everything again, then recompute (about 3.5 h; E5 additionally needs Linux and root, see below)
+ulimit -n 8192
+PY=.venv/bin/python PY313="$(uv python find 3.13)" OPENSSL="$(brew --prefix openssl@3)/bin/openssl" \
+  caffeinate -i bash scripts/run_all.sh
 ```
 
-This takes about 30 minutes on an M4 Max. It runs, in order:
-- the tests;
-- `bench/primitives.py` (KEM and signature primitives, 5 runs);
-- `bench/handshake.py` (N = 300 per configuration);
-- `bench/e2e.py` three times (latency percentiles and throughput at C = 1, 8, 32), aggregated with `bench/aggregate_e2e.py`;
-- `bench/downgrade.py` (active key-share stripping);
-- `bench/make_figures.py`.
-
-The outputs go to `results/`: JSON files, `table_*.tex` and `figures/*.pdf`.
-
-To redraw only the figures, run:
-
-```bash
-uv run --no-project -p 3.12 --with matplotlib --with numpy python bench/make_figures.py
-```
-
-`--no-project` matters: without it, `uv` would replace `.venv`.
+The measurements run through `scripts/run_r2.sh` (described below) and, on Linux as root, the E5 network-emulation scripts. On other systems `run_all.sh` skips the E5 measurements and recomputes their tables from the committed raw results. With `ANALYSIS_ONLY=1` the regenerated statistics and tables are byte-identical to the committed ones.
 
 ### Second revision (results/r2/)
 
@@ -193,6 +182,35 @@ $P bench/netem/workers_resume.py                                           # cro
 ```
 
 Then, on any machine: `python bench/netem/analyse_netem.py` and `python bench/netem/analyse_mixed.py`.
+
+### First revision (results/)
+
+The pipeline of the paper's first revision is kept as `scripts/run_r1.sh`.
+
+Run it with:
+
+```bash
+ulimit -n 4096
+caffeinate -i bash -c 'PY=.venv/bin/python OPENSSL="$OPENSSL" bash scripts/run_r1.sh'
+```
+
+This takes about 30 minutes on an M4 Max. It runs, in order:
+- the tests;
+- `bench/primitives.py` (KEM and signature primitives, 5 runs);
+- `bench/handshake.py` (N = 300 per configuration);
+- `bench/e2e.py` three times (latency percentiles and throughput at C = 1, 8, 32), aggregated with `bench/aggregate_e2e.py`;
+- `bench/downgrade.py` (active key-share stripping);
+- `bench/make_figures.py`.
+
+The outputs go to `results/`: JSON files, `table_*.tex` and `figures/*.pdf`.
+
+To redraw only the figures, run:
+
+```bash
+uv run --no-project -p 3.12 --with matplotlib --with numpy python bench/make_figures.py
+```
+
+`--no-project` matters: without it, `uv` would replace `.venv`.
 
 The exact versions, the analysis plan, and the one pre-declared run exclusion of the paper's E4 campaign are listed in [`docs/REPRODUCIBILITY.md`](docs/REPRODUCIBILITY.md).
 
@@ -248,7 +266,7 @@ bench/              primitives, handshake, e2e, aggregate, downgrade, figures;
                     terminators (E3), campaign + stats (E4), sig_same_platform (E6)
 baselines/          equivalent nginx, HAProxy and Caddy configurations (E3)
 tests/              unit + integration tests
-scripts/            gen_certs.sh, run_all.sh
+scripts/            gen_certs.sh, run_all.sh (paper), run_r2.sh, run_r1.sh (first revision)
 docs/               ARCHITECTURE.md, ENFORCEMENT.md, REPRODUCIBILITY.md, MACOS_WALKTHROUGH.md, images/
 results/            measurements used in the paper (second revision: results/r2/)
 CHANGELOG.md        changes between versions

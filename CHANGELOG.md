@@ -2,11 +2,11 @@
 
 All notable changes to this project are recorded here.
 
-## [Unreleased] — proposed 3.0.0 (second revision of the paper)
+## [3.0.0] — 2026-12-27 (second revision of the paper)
 
-The version number has not been bumped yet. 3.0.0 is proposed because Strict mode now
-refuses to start on runtimes where it would only be enforced after the handshake. That
-changes behaviour for existing configurations.
+The major version changes because Strict mode now refuses to start on runtimes where it
+would only be enforced after the handshake. That changes behaviour for existing
+configurations.
 
 ### Security
 
@@ -54,6 +54,13 @@ changes behaviour for existing configurations.
   `test_r2_metrics`.
 
 ### Changed
+
+- **`scripts/run_all.sh` now reproduces the current paper**: it runs `scripts/run_r2.sh` and,
+  on Linux as root, the E5 network-emulation measurements, then recomputes every statistic
+  and table. `ANALYSIS_ONLY=1` recomputes them from the committed raw results only, applying the
+  pre-declared E4 run exclusion; the output is byte-identical to the committed files. The
+  first-revision pipeline is kept as `scripts/run_r1.sh`. `run_r2.sh` moves an existing
+  `results/r2/campaign/main` aside before a fresh campaign, so old and new runs cannot mix.
 
 - The benchmark client sets `SO_LINGER {1, 0}`. This avoids exhausting ephemeral ports
   through TIME_WAIT on macOS at high connection rates. It affects measurement only.

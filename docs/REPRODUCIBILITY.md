@@ -1,6 +1,11 @@
 # Reproducibility
 
-## Toolchain used for the paper (Table 4)
+The current paper (second revision) is reproduced by `scripts/run_all.sh`; its toolchain, analysis plan
+and deviations are in [Second revision](#second-revision-resultsr2) below. `ANALYSIS_ONLY=1 bash
+scripts/run_all.sh` recomputes every statistic and table from the committed raw results. The first
+sections of this document describe the first revision (`results/`, `scripts/run_r1.sh`).
+
+## First revision: toolchain (R1 Table 4)
 
 | Component | Version |
 |---|---|
@@ -11,7 +16,7 @@
 | OpenSSL CLI | Homebrew OpenSSL 3.6.4 (certificates, `openssl speed`) |
 | Falcon (supplementary) | liboqs 0.16.0 on x86-64 (Intel Xeon 2.8 GHz): `results/supplementary_x86_sandbox/` |
 
-## macOS quick path (as used for the paper)
+## First revision: macOS quick path
 
 ```bash
 setopt interactivecomments                     # zsh: allow pasted comments
@@ -21,13 +26,13 @@ uv venv -p 3.15 .venv && source .venv/bin/activate && uv pip install pytest psut
 export OPENSSL="$(brew --prefix openssl@3)/bin/openssl"
 export PQPROXY_PY313="$(uv python find 3.13)"  # a 3.13 linked to OpenSSL >= 3.5 (python.org builds are not)
 ulimit -n 4096
-caffeinate -i bash -c 'PY=.venv/bin/python OPENSSL="$OPENSSL" bash scripts/run_all.sh'
+caffeinate -i bash -c 'PY=.venv/bin/python OPENSSL="$OPENSSL" bash scripts/run_r1.sh'
 ```
 
 To regenerate figures only, use `uv run --no-project ...`: without `--no-project`, uv would replace the
 project's `.venv` because the folder contains a `pyproject.toml`.
 
-## Steps
+## First revision: steps
 
 ```bash
 uv python install 3.15                 # Python >= 3.15 with OpenSSL >= 3.5
@@ -39,10 +44,10 @@ git clone --depth 1 -b 0.16.0 https://github.com/open-quantum-safe/liboqs && cma
    -DBUILD_SHARED_LIBS=ON -DOQS_DIST_BUILD=ON -DCMAKE_INSTALL_PREFIX=/opt/liboqs && cmake --build liboqs/build --target install
 pip install psutil pytest "liboqs-python @ git+https://github.com/open-quantum-safe/liboqs-python@0.16.0.1"
 export OQS_INSTALL_PATH=/opt/liboqs LD_LIBRARY_PATH=/opt/liboqs/lib
-PY=python3.15 OPENSSL=/opt/ossl35/bin/openssl bash scripts/run_all.sh
+PY=python3.15 OPENSSL=/opt/ossl35/bin/openssl bash scripts/run_r1.sh
 ```
 
-## Methodology
+## First revision: methodology
 
 | Experiment | Method |
 |---|---|
@@ -51,7 +56,7 @@ PY=python3.15 OPENSSL=/opt/ossl35/bin/openssl bash scripts/run_all.sh
 | End-to-end (`bench/e2e.py`, `bench/aggregate_e2e.py`) | 1 KiB responses; N = 300 new-connection and 1000 keep-alive requests; closed-loop throughput, C ∈ {1, 8, 32}, 5 s each; three independent runs aggregated to median and [min, max]. |
 | Downgrade (`bench/downgrade.py`) | On-path relay strips ML-KEM groups and key shares from the ClientHello. |
 
-## Caveats
+## First revision: caveats
 
 - Client, proxy and backend shared one 16-core host over loopback. Re-run on a dedicated proxy host with separate load generators, and on real network paths, for absolute numbers.
 - Raw JSON results are in `results/`. Figures and LaTeX table rows are regenerated with `python3 bench/make_figures.py`.

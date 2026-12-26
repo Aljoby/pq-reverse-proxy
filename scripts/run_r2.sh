@@ -34,6 +34,9 @@ PQPROXY_PY313="$PY313" "$PY" -m pytest -q -rs tests | tee results/r2/tests/pytes
 # E6: ML-DSA vs Falcon in one library (optional)
 if [ -n "${SPEED_SIG:-}" ]; then "$PY" bench/sig_same_platform.py --speed-sig "$SPEED_SIG"; fi
 # E4: 30 interleaved runs (about 3 h), then the pre-declared analysis and the tables
+# A fresh campaign must not mix with the committed one (which has 31 run files, run 1 excluded):
+# move any existing results aside first; they remain recoverable from git.
+if [ -d results/r2/campaign/main ]; then mv results/r2/campaign/main "results/r2/campaign/main.previous-$(date +%Y%m%d-%H%M%S)"; fi
 "$PY" bench/campaign.py --runs 30 --tag main
 "$PY" bench/stats.py --tag main
 "$PY" bench/explore_spread.py

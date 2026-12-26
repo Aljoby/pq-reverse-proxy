@@ -1,7 +1,8 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite the accompanying article."
 title: "pqproxy: a quantum-safe (hybrid ML-KEM) TLS 1.3 reverse proxy for unmodifiable legacy services"
-version: 2.1.0
+version: 3.0.0
+date-released: 2026-12-27
 license: Apache-2.0
 repository-code: "https://github.com/Aljoby/pq-reverse-proxy"
 authors:
