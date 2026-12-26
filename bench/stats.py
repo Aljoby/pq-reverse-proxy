@@ -76,6 +76,12 @@ def bca_median(x, rng):
         return [float(np.median(x))] * 2
     ci = stats.bootstrap((x,), np.median, n_resamples=B, method="BCa", confidence_level=0.95,
                          random_state=rng, vectorized=True, axis=-1).confidence_interval
+    if np.isnan(ci.low) or np.isnan(ci.high):
+        # BCa is undefined when the bootstrap distribution of the median is degenerate (ties at the
+        # observed median); fall back to the percentile interval and flag it (deviation, PLAN.md).
+        ci = stats.bootstrap((x,), np.median, n_resamples=B, method="percentile", confidence_level=0.95,
+                             random_state=rng, vectorized=True, axis=-1).confidence_interval
+        return [float(ci.low), float(ci.high), "percentile"]
     return [float(ci.low), float(ci.high)]
 
 
