@@ -148,6 +148,17 @@ def main():
         sg = "/".join(f"{x}" for x in sorted({y[0] for y in segs})) if segs else "--"
         td.append(f"{lab_tex(lab)} & {sg} & " + " & ".join(f"{delayed[lab][str(l)]['pct']:.1f}" for l in losses) + " \\\\")
     (ROOT / "results" / "r2" / "table_netem_delayed.tex").write_text("\n".join(td) + "\n")
+
+    # Combined table for the paper: segments, bursts, RTT units at 0 % loss, delayed share by loss
+    tc = []
+    for lab in labels:
+        segs = seg_by.get(lab)
+        sg = "/".join(f"{x}" for x in sorted({y[0] for y in segs})) if segs else "--"
+        bu = "/".join(f"{x}" for x in sorted({y[1] for y in segs})) if segs else "--"
+        r = rounds(lab, "tls_rtt_units_measured")
+        tc.append(f"{lab_tex(lab)} & {sg} & {bu} & " + " & ".join(f"{r.get(t, float('nan')):.2f}" for t in rtts)
+                  + " & " + " & ".join(f"{delayed[lab][str(l)]['pct']:.1f}" for l in losses) + " \\\\")
+    (ROOT / "results" / "r2" / "table_netem.tex").write_text("\n".join(tc) + "\n")
     print(json.dumps(summary["tls_rtt_units_measured_loss0"], indent=1))
     print(json.dumps({k: {l: round(x["pct"], 1) for l, x in v.items()} for k, v in delayed.items()}, indent=1))
     print(json.dumps(summary["segments_rtt50_loss0"]))
