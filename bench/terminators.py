@@ -241,7 +241,9 @@ def run_system(system: str, tmp: Path) -> dict:
             if mode == "permissive":
                 deg = tmp / f"{system}_deg.sess"
                 RS.s_client(t.port, "X25519", sess_out=deg)
+                before_switch = t.logs()
                 r["switch_to_strict"] = t.switch("strict")
+                r["switch_log_lines"] = {k: v[len(before_switch.get(k, [])):][-8:] for k, v in t.logs().items()}
                 r["after_switch_degraded_ticket_classical_client"] = RS.s_client(t.port, "X25519", sess_in=deg)
                 r["after_switch_degraded_ticket_pqc_client"] = RS.s_client(t.port, "X25519MLKEM768:X25519", sess_in=deg)
                 r["after_switch_matrix"] = {p: v for p, v in matrix(t).items() if p in ("classical_tls13", "pqc_browser")}

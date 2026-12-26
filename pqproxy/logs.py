@@ -64,4 +64,6 @@ def summarise(records: list[dict]) -> dict:
         "by_client_offer": dict(offers),
         "obsolete_kyber_clients": sum(1 for r in records if r.get("obsolete_kyber_offered")),
         "clienthellos_exceeding_one_1460B_segment": sum(1 for r in records if (r.get("clienthello_segments_at_1460") or 0) > 1),
+        "resumed": sum(1 for r in records if r.get("resumed")),
+        "by_enforcement_level": dict(Counter(r.get("enforcement_level") or "unknown" for r in records)),
     }
