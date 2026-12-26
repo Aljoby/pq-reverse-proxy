@@ -41,9 +41,10 @@ def main():
     ap.add_argument("--port", type=int, default=8943)
     ap.add_argument("--out", default=str(ROOT / "results" / "r2" / "netem" / "workers_resume.json"))
     a = ap.parse_args()
-    log = "logs/workers_resume.jsonl"
-    (ROOT / log).parent.mkdir(exist_ok=True)
-    (ROOT / log).unlink(missing_ok=True)
+    log = "logs/workers_resume.jsonl"                      # relative paths resolve against the config's folder
+    logf = LAB / log
+    logf.parent.mkdir(parents=True, exist_ok=True)
+    logf.unlink(missing_ok=True)
     b = start_backend(port=9443)
     cfg = write_config(LAB / "workers_resume.json", port=a.port, mgmt_port=a.port + 1, session_log=log,
                        workers=a.workers)
@@ -57,20 +58,30 @@ def main():
         _, ticket = connect(ctx, a.port)
         attempts = [connect(ctx, a.port, ticket)[0] for _ in range(a.n)]
         time.sleep(0.5)
-        recs = [json.loads(l) for l in (ROOT / log).read_text().splitlines()]
+        recs = [json.loads(l) for l in logf.read_text().splitlines()]
     finally:
         stop(p, b)
-    pids = [r["conn"].split("-")[0] for r in recs]
-    issuer = pids[0]
-    tries = list(zip(attempts, pids[1:1 + a.n]))
+    # Use the server-side records only (no matching by order: four processes share the log file,
+    # and the readiness probe of start_proxy also leaves a record). The issuing handshake is the
+    # served connection without a PSK offer; every attempt is a served connection with one.
+    served = sorted((r for r in recs if r.get("outcome") == "served"), key=lambda r: r["ts"])
+    full = [r for r in served if not r.get("psk_offered")]
+    tries = [r for r in served if r.get("psk_offered")]
+    pid = lambda r: r["conn"].split("-")[0]
+    issuer = pid(full[0]) if len(full) == 1 else None
     out = {"platform": platform.platform(), "python": sys.version.split()[0], "openssl": ssl.OPENSSL_VERSION,
-           "workers": a.workers, "attempts": a.n, "resumed": sum(attempts),
-           "distinct_serving_pids": len(set(pids)),
-           "attempts_on_issuing_worker": sum(1 for _, pid in tries if pid == issuer),
-           "resumed_on_issuing_worker": sum(1 for r, pid in tries if r and pid == issuer),
-           "resumed_on_other_workers": sum(1 for r, pid in tries if r and pid != issuer),
-           "per_pid": {pid: {"attempts": sum(1 for _, q in tries if q == pid),
-                             "resumed": sum(1 for r, q in tries if r and q == pid)} for pid in sorted(set(pids))}}
+           "workers": a.workers, "attempts": a.n, "resumed_client_side": sum(attempts),
+           "server_records": {"served": len(served), "full_without_psk": len(full), "with_psk": len(tries),
+                              "other": len(recs) - len(served)},
+           "issuing_pid": issuer,
+           "resumed_server_side": sum(1 for r in tries if r.get("resumed")),
+           "attempts_on_issuing_worker": sum(1 for r in tries if pid(r) == issuer),
+           "resumed_on_issuing_worker": sum(1 for r in tries if r.get("resumed") and pid(r) == issuer),
+           "attempts_on_other_workers": sum(1 for r in tries if pid(r) != issuer),
+           "resumed_on_other_workers": sum(1 for r in tries if r.get("resumed") and pid(r) != issuer),
+           "per_pid": {q: {"attempts": sum(1 for r in tries if pid(r) == q),
+                           "resumed": sum(1 for r in tries if r.get("resumed") and pid(r) == q)}
+                       for q in sorted({pid(r) for r in served})}}
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps(out, indent=2))
     print(json.dumps(out, indent=1))

@@ -1,0 +1,38 @@
+{
+  "platform": "Linux-7.0.0-48-generic-aarch64-with-glibc2.43",
+  "python": "3.15.3",
+  "openssl": "OpenSSL 3.5.10 1 Dec 2026",
+  "workers": 4,
+  "attempts": 200,
+  "resumed_client_side": 39,
+  "server_records": {
+    "served": 201,
+    "full_without_psk": 1,
+    "with_psk": 200,
+    "other": 1
+  },
+  "issuing_pid": "224285",
+  "resumed_server_side": 39,
+  "attempts_on_issuing_worker": 39,
+  "resumed_on_issuing_worker": 39,
+  "attempts_on_other_workers": 161,
+  "resumed_on_other_workers": 0,
+  "per_pid": {
+    "224283": {
+      "attempts": 44,
+      "resumed": 0
+    },
+    "224284": {
+      "attempts": 59,
+      "resumed": 0
+    },
+    "224285": {
+      "attempts": 39,
+      "resumed": 39
+    },
+    "224286": {
+      "attempts": 58,
+      "resumed": 0
+    }
+  }
+}

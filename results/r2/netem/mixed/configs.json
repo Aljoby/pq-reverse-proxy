@@ -1,0 +1,177 @@
+{
+  "configs": [
+    [
+      "x25519/ecdsa-leaf",
+      "x25519",
+      "ecdsa-leaf"
+    ],
+    [
+      "x25519/ecdsa-chain",
+      "x25519",
+      "ecdsa-chain"
+    ],
+    [
+      "hybrid/ecdsa-leaf",
+      "hybrid",
+      "ecdsa-leaf"
+    ],
+    [
+      "hybrid/ecdsa-chain",
+      "hybrid",
+      "ecdsa-chain"
+    ],
+    [
+      "hybrid-hrr/ecdsa-leaf",
+      "hybrid-hrr",
+      "ecdsa-leaf"
+    ],
+    [
+      "hybrid-hrr/ecdsa-chain",
+      "hybrid-hrr",
+      "ecdsa-chain"
+    ],
+    [
+      "hybrid/mldsa44-leaf",
+      "hybrid",
+      "mldsa44-leaf"
+    ],
+    [
+      "hybrid/mldsa44-chain",
+      "hybrid",
+      "mldsa44-chain"
+    ],
+    [
+      "hybrid/mldsa65-leaf",
+      "hybrid",
+      "mldsa65-leaf"
+    ],
+    [
+      "hybrid/mldsa65-chain",
+      "hybrid",
+      "mldsa65-chain"
+    ],
+    [
+      "hybrid/mldsa87-leaf",
+      "hybrid",
+      "mldsa87-leaf"
+    ],
+    [
+      "hybrid/mldsa87-chain",
+      "hybrid",
+      "mldsa87-chain"
+    ]
+  ],
+  "groups": {
+    "x25519": "X25519",
+    "hybrid": "X25519MLKEM768:X25519",
+    "hybrid-hrr": "X25519:X25519MLKEM768"
+  },
+  "cert_variants": {
+    "ecdsa-leaf": [
+      "ecdsa-p256",
+      false
+    ],
+    "ecdsa-chain": [
+      "ecdsa-p256",
+      true
+    ],
+    "mldsa44-leaf": [
+      "mldsa44",
+      false
+    ],
+    "mldsa44-chain": [
+      "mldsa44",
+      true
+    ],
+    "mldsa65-leaf": [
+      "mldsa65",
+      false
+    ],
+    "mldsa65-chain": [
+      "mldsa65",
+      true
+    ],
+    "mldsa87-leaf": [
+      "mldsa87",
+      false
+    ],
+    "mldsa87-chain": [
+      "mldsa87",
+      true
+    ]
+  },
+  "client": [
+    {
+      "label": "x25519/ecdsa-leaf",
+      "port": 9800,
+      "groups": "X25519",
+      "ca": "/home/walidaljoby.guest/r2/code/lab/certs/ecdsa-p256/ca.crt"
+    },
+    {
+      "label": "x25519/ecdsa-chain",
+      "port": 9801,
+      "groups": "X25519",
+      "ca": "/home/walidaljoby.guest/r2/code/lab/certs/ecdsa-p256/ca.crt"
+    },
+    {
+      "label": "hybrid/ecdsa-leaf",
+      "port": 9800,
+      "groups": "X25519MLKEM768:X25519",
+      "ca": "/home/walidaljoby.guest/r2/code/lab/certs/ecdsa-p256/ca.crt"
+    },
+    {
+      "label": "hybrid/ecdsa-chain",
+      "port": 9801,
+      "groups": "X25519MLKEM768:X25519",
+      "ca": "/home/walidaljoby.guest/r2/code/lab/certs/ecdsa-p256/ca.crt"
+    },
+    {
+      "label": "hybrid-hrr/ecdsa-leaf",
+      "port": 9800,
+      "groups": "X25519:X25519MLKEM768",
+      "ca": "/home/walidaljoby.guest/r2/code/lab/certs/ecdsa-p256/ca.crt"
+    },
+    {
+      "label": "hybrid-hrr/ecdsa-chain",
+      "port": 9801,
+      "groups": "X25519:X25519MLKEM768",
+      "ca": "/home/walidaljoby.guest/r2/code/lab/certs/ecdsa-p256/ca.crt"
+    },
+    {
+      "label": "hybrid/mldsa44-leaf",
+      "port": 9802,
+      "groups": "X25519MLKEM768:X25519",
+      "ca": "/home/walidaljoby.guest/r2/code/lab/certs/mldsa44/ca.crt"
+    },
+    {
+      "label": "hybrid/mldsa44-chain",
+      "port": 9803,
+      "groups": "X25519MLKEM768:X25519",
+      "ca": "/home/walidaljoby.guest/r2/code/lab/certs/mldsa44/ca.crt"
+    },
+    {
+      "label": "hybrid/mldsa65-leaf",
+      "port": 9804,
+      "groups": "X25519MLKEM768:X25519",
+      "ca": "/home/walidaljoby.guest/r2/code/lab/certs/mldsa65/ca.crt"
+    },
+    {
+      "label": "hybrid/mldsa65-chain",
+      "port": 9805,
+      "groups": "X25519MLKEM768:X25519",
+      "ca": "/home/walidaljoby.guest/r2/code/lab/certs/mldsa65/ca.crt"
+    },
+    {
+      "label": "hybrid/mldsa87-leaf",
+      "port": 9806,
+      "groups": "X25519MLKEM768:X25519",
+      "ca": "/home/walidaljoby.guest/r2/code/lab/certs/mldsa87/ca.crt"
+    },
+    {
+      "label": "hybrid/mldsa87-chain",
+      "port": 9807,
+      "groups": "X25519MLKEM768:X25519",
+      "ca": "/home/walidaljoby.guest/r2/code/lab/certs/mldsa87/ca.crt"
+    }
+  ]
+}

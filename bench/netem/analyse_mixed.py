@@ -70,7 +70,27 @@ def main():
             "reps": len(reps), "scheduled": scheduled, "unfinished": unfinished, "errors": errors,
             "actual": dict(actual), "bytes_per_rep": bytes_total, "resp_ms": summ}
 
-    (d / "summary.json").write_text(json.dumps(out, indent=2))
+    # Exploratory (defined after the data were seen): share of requests completing within 190 ms
+    # (about 3 measured RTTs at 50 ms) by response size, for new and resumed connections, pooled over
+    # rates and repetitions. Shows where a larger certificate flight changes the number of round trips.
+    bins = [0, 5000, 10000, 14000, 20000, 28000, 40000, 80000, None]
+    fast = {}
+    for cfg in CONFIGS:
+        rows = [r for (c, _), reps in runs.items() if c == cfg for x in reps for r in x["results"] if "error" not in r]
+        fast[cfg] = {}
+        for kind in ("new", "resumed"):
+            fast[cfg][kind] = []
+            for lo, hi in zip(bins, bins[1:]):
+                v = [r for r in rows if r["kind"] == kind and r["size"] >= lo and (hi is None or r["size"] < hi)]
+                fast[cfg][kind].append({"size_lo": lo, "size_hi": hi, "n": len(v),
+                                        "pct_within_190ms": 100.0 * sum(r["resp_ms"] < 190 for r in v) / len(v) if v else None})
+    (d / "summary.json").write_text(json.dumps({"by_config_rate": out, "exploratory_fast_by_size": fast}, indent=2))
+    tf = []
+    for cfg in CONFIGS:
+        if cfg in fast:
+            tf.append(lab_tex(cfg) + " & " + " & ".join(f'{b["pct_within_190ms"]:.0f}' for b in fast[cfg]["new"][:6])
+                      + " & " + " & ".join(f'{b["pct_within_190ms"]:.0f}' for b in fast[cfg]["resumed"][1:4]) + " \\\\")
+    Path(a.table).with_name("table_mixed_size.tex").write_text("\n".join(tf) + "\n")
 
     rates = sorted({float(r) for c in out.values() for r in c})
     lines = []
@@ -87,8 +107,8 @@ def main():
             cells.append(f'{al["p50"]["median"]:.0f} & {al["p90"]["median"]:.0f} & {al["p99"]["median"]:.0f} & {nw["p50"]["median"]:.0f}')
         lines.append(lab_tex(cfg) + " & " + " & ".join(cells) + " \\\\")
     Path(a.table).write_text("\n".join(lines) + "\n")
-    for cfg in out:
-        for r, s in out[cfg].items():
+    for cfg in CONFIGS:
+        for r, s in out.get(cfg, {}).items():
             al = s["resp_ms"]["all"]
             print(f'{cfg:22s} {r:>4s} reps={s["reps"]} err={s["errors"]} unf={s["unfinished"]} '
                   f'all p50/p90/p99={al["p50"]["median"]:.0f}/{al["p90"]["median"]:.0f}/{al["p99"]["median"]:.0f} '
