@@ -92,9 +92,14 @@ def client_ctx(groups: str, ca: Path | None):
     return ctx
 
 
-def run_config(label, cert_alg, client_groups, n, warmup, port, mode="permissive"):
+def run_config(label, cert_alg, client_groups, n, warmup, port, mode="permissive", chain=False):
     cfg = write_config(LAB / f"hs_{label}.json", mode=mode, cert_algs=(cert_alg,), port=port,
                        mgmt_port=port + 1, session_log=f"logs/hs_{label}.jsonl")
+    if chain:   # serve leaf + intermediate (root -> intermediate -> leaf), as a real deployment would
+        c = json.loads(Path(cfg).read_text())
+        c["external_tls"]["certificates"] = [{"cert": str(CERTS / cert_alg / "chain-fullchain.crt"),
+                                               "key": str(CERTS / cert_alg / "chain-leaf.key")}]
+        Path(cfg).write_text(json.dumps(c, indent=2))
     p = start_proxy(cfg, port=port, management=False)
     proc = psutil.Process(p.pid)
     try:
@@ -108,14 +113,15 @@ def run_config(label, cert_alg, client_groups, n, warmup, port, mode="permissive
     finally:
         stop(p)
     first = rs[0]
-    return {"label": label, "cert_alg": cert_alg, "client_groups": client_groups, "mode": mode,
+    return {"label": label, "cert_alg": cert_alg, "client_groups": client_groups, "mode": mode, "chain": chain,
             "negotiated_group": first["group"], "server_sigalg": first["server_sigalg"],
             "latency_ms": summary([r["ms"] for r in rs]),
             "proxy_cpu_ms_per_handshake": (cpu1 - cpu0) * 1e3 / n,
             "clienthello_bytes": first["clienthello_bytes"],
             "server_flight_bytes": st.median(r["server_flight_bytes"] for r in rs),
             "round_trips": first["round_trips"],
-            "leaf_der_bytes": (CERTS / cert_alg / "server.der").stat().st_size}
+            "leaf_der_bytes": (CERTS / cert_alg / "server.der").stat().st_size,
+            "intermediate_der_bytes": (CERTS / cert_alg / "int.der").stat().st_size if chain else 0}
 
 
 def main():
@@ -147,6 +153,12 @@ def main():
             r = run_config(f"cert_{alg}", alg, "*X25519MLKEM768:*X25519", a.n if not alg.startswith("slh") else max(60, a.n // 5),
                            a.warmup // 2 if alg.startswith("slh") else a.warmup, a.port)
             r["sweep"] = "certificate"
+            results.append(r)
+            print(f"{r['label']:28s} {r['server_sigalg']:24s} p50={r['latency_ms']['median']:.3f}ms "
+                  f"cpu={r['proxy_cpu_ms_per_handshake']:.3f}ms SF={r['server_flight_bytes']}B", flush=True)
+        for alg in ["ecdsa-p256", "rsa-2048", "mldsa44", "mldsa65", "mldsa87"]:
+            r = run_config(f"chain_{alg}", alg, "*X25519MLKEM768:*X25519", a.n, a.warmup, a.port, chain=True)
+            r["sweep"] = "chain"
             results.append(r)
             print(f"{r['label']:28s} {r['server_sigalg']:24s} p50={r['latency_ms']['median']:.3f}ms "
                   f"cpu={r['proxy_cpu_ms_per_handshake']:.3f}ms SF={r['server_flight_bytes']}B", flush=True)

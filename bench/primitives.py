@@ -200,7 +200,7 @@ def main():
         "openssl_speed": {"runs": a.runs, "seconds_per_op": a.seconds},
         "liboqs": {"n": a.n, "warmup": a.warmup, "falcon_n": max(50, a.n // 4)}}}
     print("certificate sizes"); res["certificates"] = cert_sizes(Path(a.certs), a.openssl)
-    print("OpenSSL 3.5"); res["openssl"] = bench_openssl(a.openssl, a.runs, a.seconds)
+    print("openssl speed"); res["openssl"] = bench_openssl(a.openssl, a.runs, a.seconds)
     try:
         print("liboqs"); res["liboqs"] = bench_liboqs(a.n, a.warmup)
     except ImportError:
