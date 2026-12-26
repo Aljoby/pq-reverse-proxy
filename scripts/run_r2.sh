@@ -38,3 +38,6 @@ if [ -n "${SPEED_SIG:-}" ]; then "$PY" bench/sig_same_platform.py --speed-sig "$
 "$PY" bench/stats.py --tag main
 "$PY" bench/explore_spread.py
 "$PY" bench/make_tables_r2.py
+# E5 analyses (the measurements themselves run in a Linux VM; see README)
+if [ -d results/r2/netem ]; then "$PY" bench/netem/analyse_netem.py; fi
+if [ -d results/r2/netem/mixed ]; then "$PY" bench/netem/analyse_mixed.py; fi
